@@ -6,9 +6,6 @@ name: qa
 kind: pipeline
 type: docker
 
-node:
-  performance: low
-
 platform:
   os: linux
   arch: amd64
@@ -193,9 +190,6 @@ name: e2e-kfddistribution-1.36
 kind: pipeline
 type: docker
 
-node:
-  performance: low
-
 depends_on:
   - qa
 
@@ -315,9 +309,6 @@ steps: # e2e-kfddistribution-1.36
 name: e2e-kfddistribution-1.35.2-to-1.36.1
 kind: pipeline
 type: docker
-
-node:
-  performance: low
 
 depends_on:
   - qa
@@ -442,9 +433,6 @@ steps: # e2e-kfddistribution-1.35.2-to-1.36.1
 name: e2e-ekscluster-1.36.1
 kind: pipeline
 type: docker
-
-node:
-  performance: low
 
 depends_on:
   - qa
@@ -640,9 +628,6 @@ name: e2e-ekscluster-selfmanaged-alinux2023-1.36.1
 kind: pipeline
 type: docker
 
-node:
-  performance: low
-
 depends_on:
   - qa
 
@@ -836,9 +821,6 @@ steps: # e2e-ekscluster-selfmanaged-alinux2023-1.36.1
 name: e2e-ekscluster-upgrades-1.35.2-1.36.1
 kind: pipeline
 type: docker
-
-node:
-  performance: low
 
 depends_on:
   - qa
@@ -1863,9 +1845,6 @@ kind: pipeline
 type: docker
 name: scheduled-aws-nuke
 
-node:
-  performance: low
-
 trigger:
   cron:
     - "scheduled-aws-nuke"
@@ -1905,9 +1884,6 @@ steps: # scheduled-aws-nuke
 name: release
 kind: pipeline
 type: docker
-
-node:
-  performance: low
 
 depends_on:
   - qa
