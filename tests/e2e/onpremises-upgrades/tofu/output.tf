@@ -22,7 +22,7 @@ output "all_ips" {
   value = module.vms.all_ips
 }
 
-# v1.34.2 base config: the cluster we install, then upgrade. calico + gatekeeper
+# v1.34.3 base config: the cluster we install, then upgrade. calico + gatekeeper
 # (the real upgrade path, complementary to the install pipeline's cilium + kyverno).
 # Lightened for the single worker exactly like the install pipeline: monitoring is
 # prometheus (mimir-distributed won't fit), one worker, longhorn replica 1 with
@@ -35,7 +35,7 @@ kind: OnPremises
 metadata:
   name: reevo
 spec:
-  distributionVersion: v1.34.2
+  distributionVersion: v1.34.3
   kubernetes:
     pkiFolder: ./pki
     ssh:
@@ -179,7 +179,7 @@ spec:
 EOF
 }
 
-# v1.35.2 upgrade target: identical to the base config but the newer version and
+# v1.35.3 upgrade target: identical to the base config but the newer version and
 # with the haproxy ingress controller added (the upgrade's visible delta).
 output "furyctl_upgrade_yaml" {
   value = <<EOF
@@ -189,7 +189,7 @@ kind: OnPremises
 metadata:
   name: reevo
 spec:
-  distributionVersion: v1.35.2
+  distributionVersion: v1.35.3
   kubernetes:
     pkiFolder: ./pki
     ssh:
