@@ -1550,3 +1550,22 @@ steps:
           - refs/tags/**-docs*
         include:
           - refs/tags/v**
+
+  # The OCI tag is immutable and the GitHub release is not, so push it after the GitHub release.
+  - name: publish-distribution-to-registry
+    image: quay.io/sighup/sd-oci-push-plugin:1.4.0_4.53.6
+    pull: always
+    depends_on: [publish-prerelease, publish-stable]
+    settings:
+      repository: sd/distribution
+      artifact_type: distribution
+      username:
+        from_secret: sd_registry_username
+      password:
+        from_secret: sd_registry_password
+    when:
+      ref:
+        include:
+          - refs/tags/v**
+        exclude:
+          - refs/tags/**-docs*
