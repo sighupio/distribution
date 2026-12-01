@@ -155,13 +155,13 @@ SD is open-source software, and it's released under the following [LICENSE](LICE
 [auth-module]: https://github.com/sighupio/module-auth
 [utilities-module]: https://github.com/sighupio/module-utilities
 [networking-version]: https://img.shields.io/badge/release-v4.1.0-blue
-[ingress-version]: https://img.shields.io/badge/release-v5.2.0-blue
-[logging-version]: https://img.shields.io/badge/release-v5.5.0-blue
+[ingress-version]: https://img.shields.io/badge/release-v5.3.0-blue
+[logging-version]: https://img.shields.io/badge/release-v5.5.1-blue
 [monitoring-version]: https://img.shields.io/badge/release-v4.3.0-blue
 [tracing-version]: https://img.shields.io/badge/release-v1.6.0-blue
 [dr-version]: https://img.shields.io/badge/release-v3.5.0-blue
-[policy-version]: https://img.shields.io/badge/release-v1.18.0-blue
-[auth-version]: https://img.shields.io/badge/release-v0.8.0-blue
+[policy-version]: https://img.shields.io/badge/release-v1.19.0-blue
+[auth-version]: https://img.shields.io/badge/release-v0.9.0-blue
 [utilities-version]: https://img.shields.io/badge/release-v1.0.0-blue
 
 <!-- Addon Modules -->
