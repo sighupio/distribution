@@ -23,7 +23,7 @@ resources:
   - {{ print $vendorPrefix "/modules/networking/katalog/tigera/eks-policy-only" }}
 {{- end }}
 
-{{- if eq $providerType "none" "immutable" }}{{/* none == on-prem, kfddistribution */}}
+{{- if eq $providerType "onpremises" "kfddistribution" "immutable" }}
     {{- if eq $cni "calico" }}
   - {{ print $vendorPrefix "/modules/networking/katalog/tigera/on-prem" }}
   - resources/calico-ns.yml
@@ -52,7 +52,7 @@ patches:
 {{- if eq $providerType "eks" }}
   - path: patches/tigera/infra-nodes-and-mask.yaml
 {{- end }}
-{{- if eq $providerType "none" "immutable" }}
+{{- if eq $providerType "onpremises" "kfddistribution" "immutable" }}
   {{- if eq $cni "calico" }}
   - path: patches/tigera/infra-nodes-and-mask.yaml
   - target:
@@ -83,7 +83,7 @@ patches:
   {{- end }}
 {{- end }}
 
-{{- if eq $providerType "none" "immutable" }}
+{{- if eq $providerType "onpremises" "kfddistribution" "immutable" }}
   {{- if eq $cni "cilium" }}
 configMapGenerator:
   - behavior: merge

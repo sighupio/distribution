@@ -3,7 +3,7 @@
 # license that can be found in the LICENSE file.
 
 {{- /* This file should be rendered only for OnPremises and Immutable - other providers don't have support */}}
-{{- if and (eq .spec.distribution.common.provider.type "none" "immutable") (hasKeyAny .spec "kubernetes") }}
+{{- if eq .spec.distribution.common.provider.type "onpremises" "immutable" }}
 
 kind: ConfigMap
 apiVersion: v1

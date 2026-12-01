@@ -37,7 +37,7 @@ IDP_SCOPES=openid profile email groups
 {{- /* Headlamp: with no session left, Pomerium restarts the OIDC flow (login page). */}}
 {{- /* The predicate mirrors utilities/resources/headlamp-ingress.yml.tpl (SSO mode only). */}}
 {{- $headlampType := .spec | digAny "distribution" "modules" "utilities" "headlamp" "type" "none" }}
-{{- if and (eq .spec.distribution.common.provider.type "none" "immutable") (hasKeyAny .spec "kubernetes") (eq $headlampType "sso") }}
+{{- if and (eq .spec.distribution.common.provider.type "onpremises" "immutable") (eq $headlampType "sso") }}
 
 # Send every sign-out back to Headlamp
 SIGNOUT_REDIRECT_URL=https://dashboard.{{ .spec.distribution.modules.ingress.baseDomain }}/

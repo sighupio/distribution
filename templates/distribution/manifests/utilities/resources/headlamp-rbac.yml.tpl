@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style
 # license that can be found in the LICENSE file.
 
-{{- $enabled := and (eq .spec.distribution.common.provider.type "none" "immutable") (hasKeyAny .spec "kubernetes") (eq (.spec | digAny "distribution" "modules" "utilities" "headlamp" "type" "none") "sso") }}
+{{- $enabled := and (eq .spec.distribution.common.provider.type "onpremises" "immutable") (eq (.spec | digAny "distribution" "modules" "utilities" "headlamp" "type" "none") "sso") }}
 {{- if $enabled }}
 
 {{- /* The API server prefixes the OIDC groups, so the bindings must use the prefixed name. Same */}}

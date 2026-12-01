@@ -18,7 +18,7 @@ spec:
       tolerations:
         {{ template "tolerations" $veleroArgs }}
 
-{{- if eq .spec.distribution.common.provider.type "none" "immutable" }}
+{{- if eq .spec.distribution.common.provider.type "onpremises" "kfddistribution" "immutable" }}
 ---
 apiVersion: apps/v1
 kind: DaemonSet

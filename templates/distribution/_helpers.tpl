@@ -346,7 +346,7 @@ cert-manager.io/cluster-issuer: {{ .spec.distribution.modules.ingress.certManage
   {{- $controlPlaneAddress := "" }}
   {{- $controlPlaneHost := "" }}
   {{- $controlPlanePort := "" }}
-  {{- if and (eq .config.spec.distribution.common.provider.type "none") (hasKeyAny .config.spec "kubernetes") }}
+  {{- if eq .config.spec.distribution.common.provider.type "onpremises" }}
     {{- $controlPlaneAddress = .config.spec.kubernetes.controlPlaneAddress }}
   {{- else if eq .config.spec.distribution.common.provider.type "immutable" }}
     {{- $controlPlaneAddress = .config.spec.kubernetes.controlPlane.address }}

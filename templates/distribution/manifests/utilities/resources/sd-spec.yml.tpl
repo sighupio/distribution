@@ -10,7 +10,7 @@
 {{- /* It is rendered only together with Headlamp, in its namespace: Headlamp is available only */}}
 {{- /* on the OnPremises and Immutable kinds. */}}
 {{- $headlampType := .spec | digAny "distribution" "modules" "utilities" "headlamp" "type" "none" }}
-{{- $enabled := and (eq .spec.distribution.common.provider.type "none" "immutable") (hasKeyAny .spec "kubernetes") (has $headlampType (list "token-auth" "sso")) }}
+{{- $enabled := and (eq .spec.distribution.common.provider.type "onpremises" "immutable") (has $headlampType (list "token-auth" "sso")) }}
 {{- if $enabled }}
 {{- $kfd := index . "kfd" }}
 {{- $modules := .spec.distribution.modules }}

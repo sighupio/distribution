@@ -5,7 +5,7 @@
 {{- end }}
 
 {{- $podCIDR := "" }}
-{{- if and (eq $providerType "none") (hasKeyAny .spec "kubernetes") }}{{/* OnPremises */}}
+{{- if eq $providerType "onpremises" }}
 {{- $podCIDR = .spec.kubernetes.podCidr }}
 {{- end }}
 {{- if eq $providerType "immutable" }}
