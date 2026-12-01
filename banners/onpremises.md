@@ -5,7 +5,7 @@ This document explains the full schema for the `kind: OnPremises` for the `furyc
 An example configuration file can be created by running the following command:
 
 ```bash
-furyctl create config --kind OnPremises --version v1.34.3 --name example-cluster
+furyctl create config --kind OnPremises --version v1.34.4 --name example-cluster
 ```
 
 > [!NOTE]

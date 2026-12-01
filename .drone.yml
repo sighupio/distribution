@@ -6,9 +6,6 @@ name: qa
 kind: pipeline
 type: docker
 
-node:
-  performance: low
-
 platform:
   os: linux
   arch: amd64
@@ -103,21 +100,21 @@ steps: # qa
     commands:
       - eval "$(mise activate bash --shims)"
       - mkdir -p /tmp/test-kfddistribution /tmp/test-ekscluster /tmp/test-onpremises
-      - furyctl create config --kind KFDDistribution --version v1.34.3 --name test --distro-location /drone/src --disable-analytics --no-tty --workdir /tmp/test-kfddistribution
+      - furyctl create config --kind KFDDistribution --version v1.34.4 --name test --distro-location /drone/src --disable-analytics --no-tty --workdir /tmp/test-kfddistribution
 
   - <<: *test-create-config
     name: test-create-config-ekscluster
     commands:
       - eval "$(mise activate bash --shims)"
       - mkdir -p /tmp/test-kfddistribution /tmp/test-ekscluster /tmp/test-onpremises
-      - furyctl create config --kind EKSCluster --version v1.34.3 --name test --distro-location /drone/src --disable-analytics --no-tty --workdir /tmp/test-ekscluster
+      - furyctl create config --kind EKSCluster --version v1.34.4 --name test --distro-location /drone/src --disable-analytics --no-tty --workdir /tmp/test-ekscluster
 
   - <<: *test-create-config
     name: test-create-config-onpremises
     commands:
       - eval "$(mise activate bash --shims)"
       - mkdir -p /tmp/test-kfddistribution /tmp/test-ekscluster /tmp/test-onpremises
-      - furyctl create config --kind OnPremises --version v1.34.3 --name test --distro-location /drone/src --disable-analytics --no-tty --workdir /tmp/test-onpremises
+      - furyctl create config --kind OnPremises --version v1.34.4 --name test --distro-location /drone/src --disable-analytics --no-tty --workdir /tmp/test-onpremises
 
   - name: test-templates-regressions
     image: quay.io/sighup/mise:v2026.8.6
@@ -295,8 +292,8 @@ steps: # e2e-kfddistribution-1.34
         - failure
 
 ---
-# We test 1.33.3 -> 1.34.3 upgrade pipeline
-name: e2e-kfddistribution-1.33.3-to-1.34.3
+# We test 1.33.3 -> 1.34.4 upgrade pipeline
+name: e2e-kfddistribution-1.33.3-to-1.34.4
 kind: pipeline
 type: docker
 
@@ -333,7 +330,7 @@ volumes:
     host:
       path: /root/mise_data_dir
 
-steps: # e2e-kfddistribution-1.33.3-to-1.34.3
+steps: # e2e-kfddistribution-1.33.3-to-1.34.4
   - name: install-tools
     image: quay.io/sighup/mise:v2026.8.6
     pull: always
@@ -420,7 +417,7 @@ steps: # e2e-kfddistribution-1.33.3-to-1.34.3
         - failure
 
 ---
-name: e2e-ekscluster-1.34.3
+name: e2e-ekscluster-1.34.4
 kind: pipeline
 type: docker
 
@@ -438,7 +435,7 @@ trigger:
 
 environment:
   MISE_DATA_DIR: /mise-data
-  DISTRIBUTION_VERSION: "v1.34.3"
+  DISTRIBUTION_VERSION: "v1.34.4"
   CLUSTER_NAME: e2e-eks-${DRONE_BUILD_NUMBER}
 
 volumes:
@@ -448,7 +445,7 @@ volumes:
   - name: furyctl-outdir-eks
     temp: {}
 
-steps: # e2e-ekscluster-1.34.3
+steps: # e2e-ekscluster-1.34.4
   - name: install-tools
     image: quay.io/sighup/mise:v2026.8.6
     pull: always
@@ -614,7 +611,7 @@ steps: # e2e-ekscluster-1.34.3
         - failure
 
 ---
-name: e2e-ekscluster-selfmanaged-alinux2023-1.34.3
+name: e2e-ekscluster-selfmanaged-alinux2023-1.34.4
 kind: pipeline
 type: docker
 
@@ -632,7 +629,7 @@ trigger:
 
 environment:
   MISE_DATA_DIR: /mise-data
-  DISTRIBUTION_VERSION: "v1.34.3"
+  DISTRIBUTION_VERSION: "v1.34.4"
   CLUSTER_NAME: e2e-eks-${DRONE_BUILD_NUMBER}-selfmanaged
 
 volumes:
@@ -642,7 +639,7 @@ volumes:
   - name: furyctl-outdir-eks-selfmanaged
     temp: {}
 
-steps: # e2e-ekscluster-selfmanaged-alinux2023-1.34.3
+steps: # e2e-ekscluster-selfmanaged-alinux2023-1.34.4
   - name: install-tools
     image: quay.io/sighup/mise:v2026.8.6
     pull: always
@@ -808,7 +805,7 @@ steps: # e2e-ekscluster-selfmanaged-alinux2023-1.34.3
         - failure
 
 ---
-name: e2e-ekscluster-upgrades-1.33.3-1.34.3
+name: e2e-ekscluster-upgrades-1.33.3-1.34.4
 kind: pipeline
 type: docker
 
@@ -826,7 +823,7 @@ trigger:
 
 environment:
   MISE_DATA_DIR: /mise-data
-  DISTRIBUTION_VERSION: "v1.34.3"
+  DISTRIBUTION_VERSION: "v1.34.4"
   CLUSTER_NAME: e2e-eks-${DRONE_BUILD_NUMBER}-upgrades
 
 volumes:
@@ -879,7 +876,7 @@ steps: #e2e-eks-upgrades
         path: /furyctl-outdir
     commands:
       - eval "$(mise activate bash --shims)"
-      - ./tests/e2e/ekscluster-upgrades/e2e-ekscluster-upgrades-1.33.3-1.34.3.sh
+      - ./tests/e2e/ekscluster-upgrades/e2e-ekscluster-upgrades-1.33.3-1.34.4.sh
 
   - name: furyctl-delete
     image: quay.io/sighup/mise:v2026.8.6
@@ -944,13 +941,13 @@ steps: #e2e-eks-upgrades
         path: /furyctl-outdir
     commands:
       - eval "$(mise activate bash --shims)"
-      - tests/e2e/ekscluster/replace_variables.sh --cluster-name "$CLUSTER_NAME" --furyctl-yaml tests/e2e/ekscluster-upgrades/manifests/furyctl-upgrade-version-1.34.3.yaml
+      - tests/e2e/ekscluster/replace_variables.sh --cluster-name "$CLUSTER_NAME" --furyctl-yaml tests/e2e/ekscluster-upgrades/manifests/furyctl-upgrade-version-1.34.4.yaml
       - |
         furyctl delete cluster \
           --outdir /furyctl-outdir \
           --debug \
           --disable-analytics \
-          --config tests/e2e/ekscluster-upgrades/manifests/furyctl-upgrade-version-1.34.3.yaml \
+          --config tests/e2e/ekscluster-upgrades/manifests/furyctl-upgrade-version-1.34.4.yaml \
           --distro-location ./ \
           --phase kubernetes \
           --force \
@@ -960,7 +957,7 @@ steps: #e2e-eks-upgrades
           --outdir /furyctl-outdir \
           --debug \
           --disable-analytics \
-          --config tests/e2e/ekscluster-upgrades/manifests/furyctl-upgrade-version-1.34.3.yaml \
+          --config tests/e2e/ekscluster-upgrades/manifests/furyctl-upgrade-version-1.34.4.yaml \
           --distro-location ./ \
           --phase infrastructure \
           --force \
@@ -1005,9 +1002,8 @@ steps: #e2e-eks-upgrades
 name: e2e-onpremises
 kind: pipeline
 type: docker
-# No node selector: like the e2e-kfddistribution pipeline, this lands on the
-# single bare-metal worker — the only one with /dev/kvm + libvirt (set up by the
-# infra `libvirt` ansible role).
+# No node selector: this lands on the single bare-metal worker — the only one
+# with /dev/kvm + libvirt (set up by the infra `libvirt` ansible role).
 
 depends_on:
   - qa
@@ -1082,8 +1078,8 @@ steps: # e2e-onpremises
         path: /base
     commands:
       - eval "$(mise activate bash --shims)"
-      # host tools the libvirt provider (ISO build) + capacity gate need in the runner
-      - apt-get update && apt-get install -y --no-install-recommends genisoimage libvirt-clients qemu-utils
+      # host tools the libvirt provider (ISO build, domain XSLT) + capacity gate need in the runner
+      - apt-get update && apt-get install -y --no-install-recommends genisoimage libvirt-clients qemu-utils xsltproc
       # serialize: wait until no other e2e VMs (install/upgrade) are running
       - bash tests/e2e/onpremises/scripts/wait-for-free-worker.sh
       # cache the Ubuntu 24.04 base image on the worker (downloaded once, then reused).
@@ -1205,10 +1201,10 @@ steps: # e2e-onpremises
         - failure
 
 ---
-# On-premises upgrade pipeline: install v1.33.3, then upgrade to v1.34.3, on the
+# On-premises upgrade pipeline: install v1.33.3, then upgrade to v1.34.4, on the
 # same local libvirt VMs as e2e-onpremises (calico + gatekeeper path). Disjoint
 # subnet range (e2eup / 110..199) so it never collides with the install pipeline.
-name: e2e-onpremises-upgrades-1.33.3-1.34.3
+name: e2e-onpremises-upgrades-1.33.3-1.34.4
 kind: pipeline
 type: docker
 # No node selector: like e2e-onpremises, lands on the single bare-metal worker --
@@ -1252,7 +1248,7 @@ volumes:
     host:
       path: /root/e2e-diag
 
-steps: # e2e-onpremises-upgrades-1.33.3-1.34.3
+steps: # e2e-onpremises-upgrades-1.33.3-1.34.4
   - name: install-tools
     image: quay.io/sighup/mise:v2026.8.6
     pull: always
@@ -1288,7 +1284,7 @@ steps: # e2e-onpremises-upgrades-1.33.3-1.34.3
         path: /base
     commands:
       - eval "$(mise activate bash --shims)"
-      - apt-get update && apt-get install -y --no-install-recommends genisoimage libvirt-clients qemu-utils
+      - apt-get update && apt-get install -y --no-install-recommends genisoimage libvirt-clients qemu-utils xsltproc
       # serialize: wait until no other e2e VMs (install/upgrade) are running
       - bash tests/e2e/onpremises/scripts/wait-for-free-worker.sh
       - |
@@ -1348,7 +1344,7 @@ steps: # e2e-onpremises-upgrades-1.33.3-1.34.3
         path: /diag
     commands:
       - eval "$(mise activate bash --shims)"
-      # pki + apply v1.33.3, StorageClass-wait, distribution re-apply (see install.sh)
+      # pki + apply v1.33.3 (see install.sh)
       - bash tests/e2e/onpremises/scripts/install.sh
 
   - name: bats-test-1.33.3
@@ -1369,7 +1365,7 @@ steps: # e2e-onpremises-upgrades-1.33.3-1.34.3
       # post-install checks (haproxy ingress not yet present -> its check skips)
       - bash tests/e2e/onpremises/scripts/bats-test.sh
 
-  - name: upgrade-1.34.3
+  - name: upgrade-1.34.4
     image: quay.io/sighup/mise:v2026.8.6
     pull: always
     network_mode: host
@@ -1391,7 +1387,7 @@ steps: # e2e-onpremises-upgrades-1.33.3-1.34.3
       - eval "$(mise activate bash --shims)"
       - bash tests/e2e/onpremises/scripts/upgrade.sh
 
-  - name: bats-test-1.34.3
+  - name: bats-test-1.34.4
     image: quay.io/sighup/mise:v2026.8.6
     pull: always
     network_mode: host
