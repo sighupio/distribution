@@ -38,7 +38,7 @@ spec:
 {{- if and $nginxEnabled $nginxCertManager }}
     - http01:
         ingress:
-          class: {{ if eq .spec.distribution.modules.ingress.nginx.type "dual" }}external{{ else }}nginx{{ end }}
+          ingressClassName: {{ if eq .spec.distribution.modules.ingress.nginx.type "dual" }}external{{ else }}nginx{{ end }}
           podTemplate:
             metadata:
               labels:
@@ -54,7 +54,7 @@ spec:
 {{- if and $haproxyEnabled $haproxyCertManager }}
     - http01:
         ingress:
-          class: {{ if eq .spec.distribution.modules.ingress.haproxy.type "dual" }}haproxy-external{{ else }}haproxy{{ end }}
+          ingressClassName: {{ if eq .spec.distribution.modules.ingress.haproxy.type "dual" }}haproxy-external{{ else }}haproxy{{ end }}
           podTemplate:
             metadata:
               labels:
