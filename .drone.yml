@@ -1112,7 +1112,8 @@ steps: # e2e-onpremises
       # host tools the libvirt provider (ISO build, domain XSLT) + capacity gate need in the runner
       - apt-get update && apt-get install -y --no-install-recommends genisoimage libvirt-clients qemu-utils xsltproc
       # serialize: wait until no other e2e VMs (install/upgrade) are running
-      - bash tests/e2e/onpremises/scripts/wait-for-free-worker.sh
+      # Off: temp-drone-worker has room for parallel e2e runs.
+      # - bash tests/e2e/onpremises/scripts/wait-for-free-worker.sh
       # cache the Ubuntu 24.04 base image on the worker (downloaded once, then reused).
       # 100G virtual but qcow2 is thin/sparse: it only consumes the data actually
       # written, so longhorn gets room to schedule its volumes without eating the
@@ -1319,7 +1320,8 @@ steps: # e2e-onpremises-upgrades-1.35.2-1.36.1
       - eval "$(mise activate bash --shims)"
       - apt-get update && apt-get install -y --no-install-recommends genisoimage libvirt-clients qemu-utils xsltproc
       # serialize: wait until no other e2e VMs (install/upgrade) are running
-      - bash tests/e2e/onpremises/scripts/wait-for-free-worker.sh
+      # Off: temp-drone-worker has room for parallel e2e runs.
+      # - bash tests/e2e/onpremises/scripts/wait-for-free-worker.sh
       - |
         if [ ! -f /base/noble-100g.img ]; then
           curl -fsSL https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img -o /base/noble.img
@@ -1546,7 +1548,8 @@ steps: # e2e-immutable
     commands:
       - eval "$(mise activate bash --shims)"
       - apt-get update && apt-get install -y --no-install-recommends libvirt-clients xsltproc
-      - bash tests/e2e/onpremises/scripts/wait-for-free-worker.sh
+      # Off: temp-drone-worker has room for parallel e2e runs.
+      # - bash tests/e2e/onpremises/scripts/wait-for-free-worker.sh
       # furyctl writes the public key (same path + .pub) into every node's ignition
       - ssh-keygen -N '' -t ed25519 -C "sighup" -f /cache/ci-ssh-key
       # empty-disk VMs, created powered off; then furyctl.yaml + ingress certs
@@ -1727,7 +1730,8 @@ steps: # e2e-immutable-upgrades-1.35.2-1.36.1
     commands:
       - eval "$(mise activate bash --shims)"
       - apt-get update && apt-get install -y --no-install-recommends libvirt-clients xsltproc
-      - bash tests/e2e/onpremises/scripts/wait-for-free-worker.sh
+      # Off: temp-drone-worker has room for parallel e2e runs.
+      # - bash tests/e2e/onpremises/scripts/wait-for-free-worker.sh
       # furyctl writes the public key (same path + .pub) into every node's ignition
       - ssh-keygen -N '' -t ed25519 -C "sighup" -f /cache/ci-ssh-key
       # empty-disk VMs, created powered off; then both furyctl configs + ingress certs
