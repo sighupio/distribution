@@ -3,7 +3,6 @@
 # license that can be found in the LICENSE file.
 
 
-{{- if eq .spec.distribution.common.provider.type "onpremises" }}
 {{- if .spec | digAny "kubernetes" "etcd" nil }}
 ---
 apiVersion: monitoring.coreos.com/v1alpha1
@@ -18,8 +17,14 @@ spec:
     - labels:
         job: etcd-metrics
       targets:
+        {{- if eq .spec.distribution.common.provider.type "onpremises" }}
         {{- range $h := .spec.kubernetes.etcd.hosts }}
         - {{ $h.ip }}:2378
         {{- end }}
-{{- end }}
+        {{- else if eq .spec.distribution.common.provider.type "immutable" }}
+        {{- /* members[].ip is ignored by the installer and nodes can use DHCP: target the hostname, like the HAProxy scrape config. */}}
+        {{- range $m := .spec.kubernetes.etcd.members }}
+        - {{ $m.hostname }}:2378
+        {{- end }}
+        {{- end }}
 {{- end }}
