@@ -29,7 +29,7 @@ resources:
   - {{ print $vendorPrefix "/modules/monitoring/katalog/node-exporter" }}
   - {{ print $vendorPrefix "/modules/monitoring/katalog/x509-exporter" }}
   - {{ print $vendorPrefix "/modules/monitoring/katalog/blackbox-exporter" }}
-{{- if eq $providerType "none" "immutable" }}{{/* none === on-premises and kfddistribution */}}
+{{- if eq $providerType "onpremises" "kfddistribution" "immutable" }}
   - {{ print $vendorPrefix "/modules/monitoring/katalog/kubeadm-sm" }}
   {{- if or (.spec | digAny "kubernetes" "loadBalancers" "enabled" false) (gt (.spec | digAny "infrastructure" "loadBalancers" "members" list | len) 0) }}
   - {{ print $vendorPrefix "/modules/monitoring/katalog/haproxy" }}

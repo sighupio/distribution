@@ -3,7 +3,7 @@
 # license that can be found in the LICENSE file.
 
 {{- $headlampType := .spec | digAny "distribution" "modules" "utilities" "headlamp" "type" "none" }}
-{{- $enabled := and (eq .spec.distribution.common.provider.type "none" "immutable") (hasKeyAny .spec "kubernetes") (has $headlampType (list "token-auth" "sso")) }}
+{{- $enabled := and (eq .spec.distribution.common.provider.type "onpremises" "immutable") (has $headlampType (list "token-auth" "sso")) }}
 {{- if $enabled }}
 
 {{ $infrastructureIngressController := index .spec.distribution.modules.ingress "infrastructureIngressController" }}

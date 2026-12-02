@@ -3,7 +3,7 @@
 # license that can be found in the LICENSE file.
 
 
-{{- if eq .spec.distribution.common.provider.type "none" }}
+{{- if eq .spec.distribution.common.provider.type "onpremises" }}
 {{- if .spec | digAny "kubernetes" "etcd" nil }}
 ---
 apiVersion: monitoring.coreos.com/v1alpha1

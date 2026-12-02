@@ -15,7 +15,7 @@ data:
     # where all the KFD modules are downloaded
     relativeVendorPath: "../../vendor"
     provider:
-      type: none
+      type: onpremises
     networkPoliciesEnabled: false
   # the module section will be used to fine tune each module behaviour and configuration
   modules:

@@ -159,7 +159,7 @@ routes:
       {{- end }}
   {{- end }}
 
-  {{- if and (eq .spec.distribution.common.provider.type "none" "immutable") (hasKeyAny .spec "kubernetes") (eq (.spec | digAny "distribution" "modules" "utilities" "headlamp" "type" "none") "sso") }}
+  {{- if and (eq .spec.distribution.common.provider.type "onpremises" "immutable") (eq (.spec | digAny "distribution" "modules" "utilities" "headlamp" "type" "none") "sso") }}
   {{- /* Mirrors the manual $host computation in utilities/resources/headlamp-ingress.yml.tpl: */}}
   {{- /* headlamp has no ingress.overrides.ingresses entry (unlike the other modules above), so */}}
   {{- /* the "ingressHost" helper (which reads that override) doesn't apply here. */}}

@@ -26,7 +26,7 @@ resources:
 {{- if eq .spec.distribution.common.provider.type "eks" }}
   - networking
 {{- end }}
-{{- if and (ne .spec.distribution.modules.networking.type "none") (eq .spec.distribution.common.provider.type "none" "immutable" ) }}
+{{- if and (ne .spec.distribution.modules.networking.type "none") (eq .spec.distribution.common.provider.type "onpremises" "kfddistribution" "immutable") }}
   - networking
 {{- end }}
 {{- if ne .spec.distribution.modules.policy.type "none" }}
@@ -35,7 +35,7 @@ resources:
 {{- if and (eq .spec.distribution.modules.tracing.type "tempo") (.checks.storageClassAvailable) }}
   - tracing
 {{- end }}
-{{- if and (eq .spec.distribution.common.provider.type "none" "immutable") (hasKeyAny .spec "kubernetes") (has (.spec | digAny "distribution" "modules" "utilities" "headlamp" "type" "none") (list "token-auth" "sso")) }}
+{{- if and (eq .spec.distribution.common.provider.type "onpremises" "immutable") (has (.spec | digAny "distribution" "modules" "utilities" "headlamp" "type" "none") (list "token-auth" "sso")) }}
   - utilities
 {{- end }}
 

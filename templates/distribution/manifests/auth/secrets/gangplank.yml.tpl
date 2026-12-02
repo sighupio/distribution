@@ -4,7 +4,7 @@
 
 {{- if .spec.distribution.modules.auth.oidcKubernetesAuth.enabled }}
 clusterName: "{{ .metadata.name }}"
-{{- if eq .spec.distribution.common.provider.type "none" }}
+{{- if eq .spec.distribution.common.provider.type "onpremises" }}
 apiServerURL: "https://{{ .spec.kubernetes.controlPlaneAddress }}"
 {{- else if eq .spec.distribution.common.provider.type "immutable" }}
 apiServerURL: "https://{{ .spec.kubernetes.controlPlane.address }}"

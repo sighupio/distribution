@@ -150,7 +150,7 @@ spec:
   egress:
     - {}
 ---
-{{- if and (eq .spec.distribution.common.provider.type "none" "immutable") (hasKeyAny .spec "kubernetes") (has (.spec | digAny "distribution" "modules" "utilities" "headlamp" "type" "none") (list "token-auth" "sso")) }}
+{{- if and (eq .spec.distribution.common.provider.type "onpremises" "immutable") (has (.spec | digAny "distribution" "modules" "utilities" "headlamp" "type" "none") (list "token-auth" "sso")) }}
 # The kube-apiserver runs in the host network, so its service proxy requests
 # (for example Headlamp's logs and events) come from node addresses, not from pods.
 apiVersion: networking.k8s.io/v1
