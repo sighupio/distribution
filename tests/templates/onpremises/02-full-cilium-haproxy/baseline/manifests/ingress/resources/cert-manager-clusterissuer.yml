@@ -14,7 +14,7 @@ spec:
     solvers:
     - http01:
         ingress:
-          class: haproxy-external
+          ingressClassName: haproxy-external
           podTemplate:
             metadata:
               labels:
