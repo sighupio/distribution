@@ -7957,7 +7957,7 @@ Example:
 
 NOTE: Setting an empty list will remove the default control-plane taint.
 
-NOTE2: Takes effect only at cluster creation time.
+NOTE2: Each apply updates the taints of the nodes to match this list. It removes only the taints that the previous configuration had: taints added by hand or by Kubernetes stay on the nodes. Adding a `NoExecute` taint evicts at once the pods that do not tolerate it. If you remove this field after you set it, the default taint is added again.
 
 ## .spec.kubernetes.controlPlane.taints.effect
 
@@ -8281,7 +8281,7 @@ Optional IP address. If not specified, it is inferred from the node's network co
 
 ### Description
 
-Kubernetes taints to apply to nodes in this group.
+Kubernetes taints to apply to nodes in this group. Each apply updates the taints of the nodes to match this list. It removes only the taints that the previous configuration had: taints added by hand or by Kubernetes stay on the nodes. Adding a `NoExecute` taint evicts at once the pods that do not tolerate it.
 
 ## .spec.kubernetes.nodeGroups.taints.effect
 
