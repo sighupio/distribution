@@ -119,6 +119,22 @@
       # We run this once because labels are common for all the control plane hosts.
       run_once: true
 
+    - name: Format control-plane taints for usage with kubectl
+      vars:
+        # kubeadm adds this taint when `taints` is missing or null. An empty list means no taints.
+        default_cp_taints:
+          - key: node-role.kubernetes.io/control-plane
+            effect: NoSchedule
+        previous_cp_taints_raw: "{{ "{{ furyctl_yaml.spec.kubernetes.masters.taints | default(None) }}" }}"
+      ansible.builtin.set_fact:
+        # On the first apply there is nothing to remove.
+        previous_taints: "{{ "{{ [] if furyctl_yaml is not defined else (default_cp_taints if previous_cp_taints_raw is none else previous_cp_taints_raw) }}" }}"
+        desired_taints: "{{ "{{ default_cp_taints if (kubernetes_taints | default(None)) is none else kubernetes_taints }}" }}"
+        # Without `taints`, add the default taint again only if the previous configuration had `taints`.
+        # Otherwise keep the node as it is: the default taint may have been removed by hand, e.g. on a single node cluster.
+        applied_taints: "{{ "{{ kubernetes_taints if (kubernetes_taints | default(None)) is not none else (default_cp_taints if furyctl_yaml is defined and previous_cp_taints_raw is not none else []) }}" }}"
+      run_once: true
+
 - name: Preparing nodes labels and annotations
   hosts: nodes
   tasks:
@@ -136,6 +152,9 @@
       ansible.builtin.set_fact:
         node_labels: "{{ "{% for l in kubernetes_node_labels|default([], true) %}{{l}}={{kubernetes_node_labels[l]}} {% endfor %}{% for rl in removed_node_labels %}{{rl}}- {% endfor %}" }}"
         node_annotations: "{{ "{% for a in kubernetes_node_annotations|default([], true) %} {{a}}={{kubernetes_node_annotations[a]|quote}} {% endfor %} {% for ra in removed_node_annotations %}{{ra}}- {% endfor %}" }}"
+        previous_taints: "{{ "{{ node_group_details.taints | default([], true) }}" }}"
+        desired_taints: "{{ "{{ kubernetes_taints | default([], true) }}" }}"
+        applied_taints: "{{ "{{ kubernetes_taints | default([], true) }}" }}"
 
 - name: Update control-plane and nodes labels and annotations
   hosts: nodes, master
@@ -161,3 +180,25 @@
       delegate_to: localhost
       ansible.builtin.command: "{{ .paths.kubectl }} {{ "annotate node {{ kubernetes_hostname }} {{ node_annotations }} --overwrite --kubeconfig={{ kubernetes_kubeconfig_path }}admin.conf" }}"
       when: node_annotations is defined and node_annotations|trim not in ['', 'None']
+
+    # A taint is identified by its key and effect. We remove only the taints of the previous configuration,
+    # so the taints set by Kubernetes or by hand stay on the node.
+    - name: Remove the node taints that are no longer in the configuration
+      delegate_to: localhost
+      vars:
+        previous_taint_ids: "{{ "{{ previous_taints | map(attribute='key') | zip(previous_taints | map(attribute='effect')) | map('join', ':') | list }}" }}"
+        desired_taint_ids: "{{ "{{ desired_taints | map(attribute='key') | zip(desired_taints | map(attribute='effect')) | map('join', ':') | list }}" }}"
+      ansible.builtin.command: "{{ .paths.kubectl }} {{ "taint node {{ kubernetes_hostname }} {{ item }}- --kubeconfig={{ kubernetes_kubeconfig_path }}admin.conf" }}"
+      loop: "{{ "{{ previous_taint_ids | difference(desired_taint_ids) }}" }}"
+      register: taint_removal
+      # kubectl fails when the taint is not on the node, for example because it was removed by hand.
+      failed_when:
+        - taint_removal.rc != 0
+        - ('taint "' ~ item ~ '" not found') not in taint_removal.stderr
+
+    - name: Update node taints
+      delegate_to: localhost
+      vars:
+        node_taints: "{{ "{% for t in applied_taints %}{{ t.key }}{{ ('=' ~ t.value) if t.value | default('') else '' }}:{{ t.effect }} {% endfor %}" }}"
+      ansible.builtin.command: "{{ .paths.kubectl }} {{ "taint node {{ kubernetes_hostname }} {{ node_taints }} --overwrite --kubeconfig={{ kubernetes_kubeconfig_path }}admin.conf" }}"
+      when: applied_taints | length > 0

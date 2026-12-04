@@ -1197,7 +1197,7 @@
           "items": {
             "$ref": "#/$defs/Types.KubeTaints"
           },
-          "description": "Kubernetes taints for the control-plane nodes, follows Kubernetes taints format. Default is `node-role.kubernetes.io/control-plane:NoSchedule`.\n\nExample:\n\n```yaml\n- effect: NoSchedule\n  key: node.kubernetes.io/role\n  value: control-plane\n```\n\nNOTE: Setting an empty list will remove the default control-plane taint.\n\nNOTE2: Takes effect only at cluster creation time."
+          "description": "Kubernetes taints for the control-plane nodes, follows Kubernetes taints format. Default is `node-role.kubernetes.io/control-plane:NoSchedule`.\n\nExample:\n\n```yaml\n- effect: NoSchedule\n  key: node.kubernetes.io/role\n  value: control-plane\n```\n\nNOTE: Setting an empty list will remove the default control-plane taint.\n\nNOTE2: Each apply updates the taints of the nodes to match this list. It removes only the taints that the previous configuration had: taints added by hand or by Kubernetes stay on the nodes. Adding a `NoExecute` taint evicts at once the pods that do not tolerate it. If you remove this field after you set it, the default taint is added again."
         },
         "labels": {
           "description": "Optional additional Kubernetes labels that will be added to the control-plane nodes. Follows Kubernetes labels format.\n\nNote: **Existing labels with the same key will be overwritten** and the label setting the `control-plane` role cannot be deleted.",
@@ -1306,7 +1306,7 @@
           "items": {
             "$ref": "#/$defs/Types.KubeTaints"
           },
-          "description": "Kubernetes taints to apply to nodes in this group."
+          "description": "Kubernetes taints to apply to nodes in this group. Each apply updates the taints of the nodes to match this list. It removes only the taints that the previous configuration had: taints added by hand or by Kubernetes stay on the nodes. Adding a `NoExecute` taint evicts at once the pods that do not tolerate it."
         },
         "annotations": {
           "$ref": "#/$defs/Types.KubeAnnotations",
