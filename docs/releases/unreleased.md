@@ -6,6 +6,10 @@ Welcome to the latest release of SD maintained by SIGHUP by ReeVo team.
 
 - [[#659](https://github.com/sighupio/distribution/pull/659)] On the OnPremises and Immutable kinds, `furyctl apply` now updates the node taints when you change the `taints` of the control plane or of a node group. Before, the taints were set only when a node joined the cluster. furyctl removes only the taints that the previous configuration had, so taints added by hand stay on the nodes. The first apply after the upgrade also adds the taints that you added to the configuration after the nodes joined. A `NoExecute` taint evicts at once the pods that do not tolerate it, so check the `taints` in your configuration before you upgrade. A taint that you removed from the configuration before this release stays on the nodes: remove it with `kubectl taint`.
 
+## New features 🌟
+
+- [[#640](https://github.com/sighupio/distribution/pull/640)] The distribution and the plugins have a new `scripts/diff.sh`, used by `furyctl diff` ([furyctl#818](https://github.com/sighupio/furyctl/pull/818)) to list the resources the kapp step of an apply would create, update or delete: the distribution modules and the kustomize plugins. It renders the manifests like `scripts/apply.sh` and runs kapp in diff mode, so it never writes to the cluster. When kapp fails, the script prints the error of kapp. A furyctl version without this feature does not call the script.
+
 ## Bug fixes 🐞
 
 - [[#652](https://github.com/sighupio/distribution/issues/652)] When `spec.distribution.modules.ingress.certManager.clusterIssuer.type` is `http01` and HAProxy uses `tls.provider: certManager`, the ClusterIssuer could not issue certificates. The HTTP-01 solver set the class with `class`, which sets only the `kubernetes.io/ingress.class` annotation. HAProxy ignores this annotation, so the challenge got a 404. The NGINX and HAProxy solvers now set `ingressClassName`.
