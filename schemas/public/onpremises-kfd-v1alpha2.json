@@ -68,6 +68,75 @@
       "required": [
         "distributionVersion",
         "distribution"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "distribution"
+            ],
+            "properties": {
+              "distribution": {
+                "required": [
+                  "modules"
+                ],
+                "properties": {
+                  "modules": {
+                    "required": [
+                      "utilities"
+                    ],
+                    "properties": {
+                      "utilities": {
+                        "required": [
+                          "headlamp"
+                        ],
+                        "properties": {
+                          "headlamp": {
+                            "required": [
+                              "type"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "sso"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "kubernetes"
+            ],
+            "properties": {
+              "kubernetes": {
+                "required": [
+                  "advanced"
+                ],
+                "properties": {
+                  "advanced": {
+                    "required": [
+                      "oidc"
+                    ],
+                    "properties": {
+                      "oidc": {
+                        "required": [
+                          "issuer_url",
+                          "client_id"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "Spec.Kubernetes": {
@@ -636,7 +705,7 @@
         },
         "client_id": {
           "type": "string",
-          "description": "The client ID of the Kubernetes API in the OIDC provider. The API server accepts only the tokens that have this value as audience. For the Dex of the Auth module, set it to the same value as `.spec.distribution.modules.auth.oidcKubernetesAuth.clientID`."
+          "description": "The client ID of the Kubernetes API in the OIDC provider. The API server accepts only the tokens that have this value as audience. When `.spec.distribution.modules.utilities.headlamp.type` is `sso`, this field and `issuer_url` are required, and the API server also accepts the `pomerium` audience. For the Dex of the Auth module, set it to the same value as `.spec.distribution.modules.auth.oidcKubernetesAuth.clientID`."
         },
         "ca_file": {
           "type": "string",

@@ -662,3 +662,41 @@ test_schema() {
 
     test_schema "public" "immutable-kfd-v1alpha2" "132-no" expect
 }
+
+@test "133 - ok" {
+    info
+
+    test_schema "public" "immutable-kfd-v1alpha2" "133-ok" expect_ok
+}
+
+@test "133 - no" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/kubernetes" "missing property" || return $?
+        assert_error_contains "/spec/kubernetes" "'advanced'" || return $?
+    }
+
+    test_schema "public" "immutable-kfd-v1alpha2" "133-no" expect
+}
+
+@test "134 - no" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/kubernetes/advanced/oidc" "missing properties" || return $?
+        assert_error_contains "/spec/kubernetes/advanced/oidc" "'issuer_url', 'client_id'" || return $?
+    }
+
+    test_schema "public" "immutable-kfd-v1alpha2" "134-no" expect
+}
+
+@test "135 - ok" {
+    info
+
+    test_schema "public" "immutable-kfd-v1alpha2" "135-ok" expect_ok
+}
