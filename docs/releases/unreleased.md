@@ -5,6 +5,11 @@ Welcome to the latest release of SD maintained by SIGHUP by ReeVo team.
 ## Breaking changes 💔
 
 - [[#659](https://github.com/sighupio/distribution/pull/659)] On the OnPremises and Immutable kinds, `furyctl apply` now updates the node taints when you change the `taints` of the control plane or of a node group. Before, the taints were set only when a node joined the cluster. furyctl removes only the taints that the previous configuration had, so taints added by hand stay on the nodes. The first apply after the upgrade also adds the taints that you added to the configuration after the nodes joined. A `NoExecute` taint evicts at once the pods that do not tolerate it, so check the `taints` in your configuration before you upgrade. A taint that you removed from the configuration before this release stays on the nodes: remove it with `kubectl taint`.
+- [[#668](https://github.com/sighupio/distribution/pull/668)] On the EKSCluster kind, furyctl replaces furyagent for the VPN. Create the VPN profiles with `furyctl create vpn-client <name>` instead of `furyagent configure openvpn-client`, with AWS credentials that can read the VPN bucket and the infrastructure state, as the [installer-eks upgrade guide](https://github.com/sighupio/installer-eks/blob/v4.0.0/docs/upgrades/v3.x-to-v4.0.0.md) explains. Existing profiles keep working, and the clients need OpenVPN 2.4 or later. The upgrade replaces the VPN instances, so connected clients reconnect on their own.
+
+## New features 🌟
+
+- [[#668](https://github.com/sighupio/distribution/pull/668)] On the EKSCluster kind, the new `furyctl create vpn-client`, `furyctl delete vpn-client`, `furyctl get vpn-clients` and `furyctl renew vpn-server-certificate` commands manage the VPN clients and the VPN server certificate.
 
 ## Bug fixes 🐞
 

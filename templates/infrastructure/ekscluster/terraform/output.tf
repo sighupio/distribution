@@ -34,10 +34,9 @@ output "private_subnets_cidr_blocks" {
   value       = one(module.vpc[*].private_subnets_cidr_blocks)
 }
 
-output "furyagent" {
-  description = "furyagent.yml used by the vpn instance and ready to use to create a vpn profile"
-  sensitive   = true
-  value       = var.vpn_enabled ? one(module.vpn[*].furyagent) : null
+output "vpn_bucket_name" {
+  description = "Bucket with the VPN PKI and SSH users, read by furyctl and by the VPN instances"
+  value       = var.vpn_enabled ? one(module.vpn[*].vpn_bucket_name) : null
 }
 
 output "vpn_ip" {
