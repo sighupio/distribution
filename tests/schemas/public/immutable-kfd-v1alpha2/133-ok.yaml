@@ -1,0 +1,105 @@
+# Copyright (c) 2017-present SIGHUP s.r.l All rights reserved.
+# Use of this source code is governed by a BSD-style
+# license that can be found in the LICENSE file.
+
+---
+apiVersion: kfd.sighup.io/v1alpha2
+kind: Immutable
+metadata:
+  name: headlamp-sso-apiserver-oidc
+spec:
+  distributionVersion: v1.32.1
+
+  infrastructure:
+    nodes:
+      - hostname: node01.k8s.example.com
+        arch: x86-64
+        macAddress: 52:54:00:10:00:01
+        storage:
+          installDisk: /dev/sda
+        network:
+          ethernets:
+            eth0:
+              addresses:
+                - "192.168.1.10/24"
+
+    ssh:
+      username: core
+      privateKeyPath: ~/.ssh/id_rsa
+
+  kubernetes:
+    pkiPath: ./pki
+    controlPlane:
+      address: k8s-api.example.com:6443
+      members:
+        - hostname: node01.k8s.example.com
+          ip: 192.168.1.10
+
+    etcd:
+      members:
+        - hostname: node01.k8s.example.com
+          ip: 192.168.1.10
+
+    # No worker nodes, the workloads run on the control plane
+    nodeGroups: []
+
+    networking:
+      podCIDR: 10.244.0.0/16
+      serviceCIDR: 10.96.0.0/12
+
+    advanced:
+      oidc:
+        issuer_url: https://login.example.com
+        client_id: oidc-auth-client
+
+  distribution:
+    modules:
+      networking:
+        type: calico
+
+      ingress:
+        baseDomain: example.com
+        nginx:
+          type: single
+          tls:
+            provider: none
+
+      logging:
+        type: none
+
+      monitoring:
+        type: prometheus
+
+      tracing:
+        type: none
+
+      policy:
+        type: none
+
+      dr:
+        type: none
+
+      auth:
+        provider:
+          type: sso
+        baseDomain: example.com
+        pomerium:
+          secrets:
+            COOKIE_SECRET: dummy_cookie
+            IDP_CLIENT_SECRET: dummy_idp
+            SHARED_SECRET: dummy_shared
+            SIGNING_KEY: dummy_signing
+        dex:
+          connectors:
+            - type: oidc
+              id: oidc
+              name: OIDC
+              config:
+                clientID: client-id
+                clientSecret: client-secret
+                issuer: https://dex.example.com
+
+      utilities:
+        headlamp:
+          type: sso
+          oidcGroup: sd-ui-viewers
