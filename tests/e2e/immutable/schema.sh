@@ -792,3 +792,21 @@ test_schema() {
 
     test_schema "public" "immutable-kfd-v1alpha2" "141-no" expect
 }
+
+@test "142 - ok" {
+    info
+
+    test_schema "public" "immutable-kfd-v1alpha2" "142-ok" expect_ok
+}
+
+@test "142 - no" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/infrastructure/upgradeFiles/source" "value must be one of" || return $?
+    }
+
+    test_schema "public" "immutable-kfd-v1alpha2" "142-no" expect
+}
