@@ -124,6 +124,9 @@
         },
         "loadBalancers": {
           "$ref": "#/$defs/Spec.Infrastructure.LoadBalancers"
+        },
+        "upgradeFiles": {
+          "$ref": "#/$defs/Spec.Infrastructure.UpgradeFiles"
         }
       },
       "required": [
@@ -147,6 +150,21 @@
         "noProxy": {
           "type": "string",
           "description": "Comma-separated list of hosts that should not use the HTTP(S) proxy. Example: localhost,127.0.0.1,10.0.0.0/8,.example.com"
+        }
+      }
+    },
+    "Spec.Infrastructure.UpgradeFiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Settings for the files that the nodes need during an upgrade: the Flatcar update and the sysext packages. They apply only when furyctl reads the SD from registry.sighup.io/sd. With the git sources, the nodes download the url fields of immutable.yaml and these settings have no effect. The install does not change.",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "registry",
+            "furyctl"
+          ],
+          "description": "Where the nodes get the upgrade files from, options are:\n- `registry`: the nodes pull the files from the registry with containerd.\n- `furyctl`: furyctl downloads the files and copies them to the nodes. Use it when a registry mirror cannot hold the SD artifacts.\n\nDefault is `registry`."
         }
       }
     },

@@ -5601,6 +5601,7 @@ Defines which SD version will be installed and, in consequence, the Kubernetes v
 | [nodes](#specinfrastructurenodes)                 | `array`  | Required |
 | [proxy](#specinfrastructureproxy)                 | `object` | Optional |
 | [ssh](#specinfrastructuressh)                     | `object` | Required |
+| [upgradeFiles](#specinfrastructureupgradefiles)   | `object` | Optional |
 
 ### Description
 
@@ -7075,6 +7076,37 @@ SSH username. Example: core
 ### Constraints
 
 **minimum length**: the minimum number of characters for this string is: `1`
+
+## .spec.infrastructure.upgradeFiles
+
+### Properties
+
+| Property                                        | Type     | Required |
+|:------------------------------------------------|:---------|:---------|
+| [source](#specinfrastructureupgradefilessource) | `string` | Optional |
+
+### Description
+
+Settings for the files that the nodes need during an upgrade: the Flatcar update and the sysext packages. They apply only when furyctl reads the SD from registry.sighup.io/sd. With the git sources, the nodes download the url fields of immutable.yaml and these settings have no effect. The install does not change.
+
+## .spec.infrastructure.upgradeFiles.source
+
+### Description
+
+Where the nodes get the upgrade files from, options are:
+- `registry`: the nodes pull the files from the registry with containerd.
+- `furyctl`: furyctl downloads the files and copies them to the nodes. Use it when a registry mirror cannot hold the SD artifacts.
+
+Default is `registry`.
+
+### Constraints
+
+**enum**: the value of this property must be equal to one of the following string values:
+
+| Value      |
+|:-----------|
+|`"registry"`|
+|`"furyctl"` |
 
 ## .spec.kubernetes
 

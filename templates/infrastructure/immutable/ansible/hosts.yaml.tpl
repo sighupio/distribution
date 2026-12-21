@@ -141,7 +141,17 @@ all:
     {{- range $arch, $a := $t.arch }}
           {{ $arch }}:
             url: {{ $a.url }}
+            sha256: "{{ $a.sha256 }}"
     {{- end }}
+    {{- end }}
+    {{- /* index, not a field: a furyctl without this key must still render the template. */}}
+    {{- with index .versions "assets_dir" }}
+    # The sysext and Flatcar files that furyctl downloaded from the SD registry. The roles copy them to the nodes.
+    furyctl_assets_dir: {{ . }}
+    {{- end }}
+    {{- with index .versions "assets_registry" }}
+    # The nodes pull the sysext and Flatcar files from this registry with containerd.
+    furyctl_assets_registry: {{ . }}
     {{- end }}
     ansible_python_interpreter: "{{ .spec | digAny "toolsConfiguration" "ansible" "pythonInterpreter" "python3" }}"
     ansible_ssh_private_key_file: "{{ .spec.infrastructure.ssh.privateKeyPath }}"
