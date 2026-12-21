@@ -45,19 +45,10 @@ $kubectlbin delete --ignore-not-found --wait --timeout=180s job minio-logging-bu
 $kubectlbin delete --ignore-not-found --wait --timeout=180s job minio-monitoring-buckets-setup -n monitoring
 $kubectlbin delete --ignore-not-found --wait --timeout=180s job minio-tracing-buckets-setup -n tracing
 
-additionalKappArgs=""
-
-{{- if eq .spec.distribution.modules.policy.type "gatekeeper" }}
-    {{- if .spec.distribution.modules.policy.gatekeeper.installDefaultPolicies }}
-# We need this to tell Kapp that the CRDs will be created later by Gatekeeper
-additionalKappArgs="-f ../../vendor/modules/opa/katalog/tests/kapp/exists.yaml"
-    {{- end }}
-{{- end }}
-
 # Retry kapp deploy once on failure
-if ! "$kappbin" deploy -a kfd -n kube-system -f out.yaml $additionalKappArgs --allow-all-ns -y --default-label-scoping-rules=false --apply-default-update-strategy=fallback-on-replace --wait-timeout 120m0s --apply-timeout 120m0s --apply-concurrency 20 2>&1 ; then
+if ! "$kappbin" deploy -a kfd -n kube-system -f out.yaml --allow-all-ns -y --default-label-scoping-rules=false --apply-default-update-strategy=fallback-on-replace --wait-timeout 120m0s --apply-timeout 120m0s --apply-concurrency 20 2>&1 ; then
   echo "kapp deploy failed at first attempt retrying a second time..."
-  "$kappbin" deploy -a kfd -n kube-system -f out.yaml $additionalKappArgs --allow-all-ns -y --default-label-scoping-rules=false --apply-default-update-strategy=fallback-on-replace --wait-timeout 120m0s --apply-timeout 120m0s --apply-concurrency 20 2>&1
+  "$kappbin" deploy -a kfd -n kube-system -f out.yaml --allow-all-ns -y --default-label-scoping-rules=false --apply-default-update-strategy=fallback-on-replace --wait-timeout 120m0s --apply-timeout 120m0s --apply-concurrency 20 2>&1
 fi
 
 echo "Executing cleanup migrations on values that can be nil..."

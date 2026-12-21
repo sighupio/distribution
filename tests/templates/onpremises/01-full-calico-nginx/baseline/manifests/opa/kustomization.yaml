@@ -9,7 +9,9 @@ kind: Kustomization
 resources:
   - ../../../vendor/modules/opa/katalog/gatekeeper/core
   - ../../../vendor/modules/opa/katalog/gatekeeper/gpm
+  - ../../../vendor/modules/opa/katalog/gatekeeper/kapp/webhook-cert.yaml
   - ../../../vendor/modules/opa/katalog/gatekeeper/rules
+  - ../../../vendor/modules/opa/katalog/gatekeeper/kapp/exists.yaml
   - ../../../vendor/modules/opa/katalog/gatekeeper/monitoring
   - resources/ingress-infra.yml
 
