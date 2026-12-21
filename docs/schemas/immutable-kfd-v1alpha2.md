@@ -7087,7 +7087,7 @@ SSH username. Example: core
 
 ### Description
 
-Where the nodes get the sysext packages and the Flatcar update payload during an upgrade, when furyctl reads the SD artifacts from registry.sighup.io/sd. With the git sources, the nodes download the url fields of immutable.yaml, and this setting has no effect. The install does not change: furyctl always downloads the boot files and the sysext packages for the iPXE server.
+Settings for the files that the nodes need during an upgrade: the Flatcar update and the sysext packages. They apply only when furyctl reads the SD from registry.sighup.io/sd. With the git sources, the nodes download the url fields of immutable.yaml and these settings have no effect. The install does not change.
 
 ## .spec.infrastructure.upgradeFiles.source
 
