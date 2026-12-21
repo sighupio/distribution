@@ -230,10 +230,14 @@ deleteGatekeeper
 {{- if index .reducers "distributionModulesPolicyGatekeeperInstallDefaultPolicies" }}
 
 deleteGatekeeperDefaultPolicies() {
-  $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/constraints | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
-  $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/config | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
-  $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/templates | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
-  echo "Gatekeeper default policies resources deleted"
+  if $kubectlbin get crd constrainttemplates.templates.gatekeeper.sh > /dev/null 2>&1; then
+    $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/constraints | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
+    $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/config | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
+    $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/templates | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
+    echo "Gatekeeper default policies resources deleted"
+  else
+    echo "Gatekeeper CRDs not found, skipping deleteGatekeeperDefaultPolicies"
+  fi
 }
 
 # from enabled
