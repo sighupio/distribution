@@ -47,9 +47,10 @@
 
 {{- /* Links to the infrastructure UIs, shown by the SD UI next to their module. Each link is */}}
 {{- /* listed under the same conditions that make the module kustomization and its */}}
-{{- /* ingress-infra template render the ingress. `module` is the module name in .spec */}}
-{{- /* (e.g. `policy`, not `opa`). When adding an ingress with the useful-link annotations, */}}
-{{- /* add its link here too. */}}
+{{- /* ingress-infra template render the ingress, plus the storage class check for the */}}
+{{- /* monitoring ingresses whose backend needs a PVC (they are rendered without it). */}}
+{{- /* `module` is the module name in .spec (e.g. `policy`, not `opa`). When adding an */}}
+{{- /* ingress with the useful-link annotations, add its link here too. */}}
 {{- $hasAnyIngress := or (ne $modules.ingress.nginx.type "none") (ne $modules.ingress.haproxy.type "none") $modules.ingress.byoic.enabled }}
 {{- $linkDefs := list }}
 {{- if $modules.auth.oidcKubernetesAuth.enabled }}
@@ -67,9 +68,11 @@
 {{- end }}
 {{- if eq $modules.monitoring.type "prometheus" "mimir" }}
 {{- $linkDefs = append $linkDefs (dict "module" "monitoring" "package" "grafana" "prefix" "grafana." "name" "Grafana") }}
+{{- if .checks.storageClassAvailable }}
 {{- $linkDefs = append $linkDefs (dict "module" "monitoring" "package" "prometheus" "prefix" "prometheus." "name" "Prometheus") }}
+{{- end }}
 {{- $linkDefs = append $linkDefs (dict "module" "monitoring" "package" "alertmanager" "prefix" "alertmanager." "name" "Alertmanager") }}
-{{- if and (eq $modules.monitoring.type "mimir") (eq $modules.monitoring.mimir.backend "minio") }}
+{{- if and (eq $modules.monitoring.type "mimir") (eq $modules.monitoring.mimir.backend "minio") .checks.storageClassAvailable }}
 {{- $linkDefs = append $linkDefs (dict "module" "monitoring" "package" "minio" "prefix" "minio-monitoring." "name" "MinIO") }}
 {{- end }}
 {{- end }}
