@@ -7093,7 +7093,11 @@ Where the nodes get the sysext packages and the Flatcar update payload during an
 
 ### Description
 
-registry: the nodes pull the files from the registry with containerd. furyctl: furyctl downloads the files and copies them to the nodes. Use furyctl when a registry mirror cannot hold the SD artifacts. Default is registry.
+Where the nodes get the upgrade files from, options are:
+- `registry`: the nodes pull the files from the registry with containerd.
+- `furyctl`: furyctl downloads the files and copies them to the nodes. Use it when a registry mirror cannot hold the SD artifacts.
+
+Default is `registry`.
 
 ### Constraints
 

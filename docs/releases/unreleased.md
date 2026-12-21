@@ -4,7 +4,7 @@ Welcome to the latest release of SD maintained by SIGHUP by ReeVo team.
 
 ## New features 🌟
 
-- [[#667](https://github.com/sighupio/distribution/pull/667)] On the Immutable kind, the new `spec.infrastructure.upgradeFiles.source` key selects where the nodes get the sysext packages and the Flatcar update during an upgrade, when furyctl downloads the SD from `registry.sighup.io/sd`. With `registry`, the default, the nodes pull the files from the registry. With `furyctl`, furyctl downloads the files and copies them to the nodes. Use `furyctl` when your registry mirror cannot hold the SD artifacts.
+- [[#667](https://github.com/sighupio/distribution/pull/667)] Immutable: the new `spec.infrastructure.upgradeFiles.source` option lets you choose how the nodes get the Flatcar update and the sysext packages during an upgrade. With `registry`, the default, the nodes pull them from the registry. With `furyctl`, furyctl downloads them and copies them to the nodes, for example when your registry mirror cannot hold them.
 
 ## Breaking changes 💔
 
