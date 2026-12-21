@@ -173,6 +173,15 @@ deleteLoggingOperator
 # ██      ██    ██ ██      ██ ██         ██           ██       ██    ██      ██
 # ██       ██████  ███████ ██  ██████    ██           ██       ██    ██      ███████
 
+# A constraint kind exists only while its ConstraintTemplate exists, and kubectl delete fails on a
+# missing kind even with --ignore-not-found.
+# ponytail: checks for any constraint kind, not for each default one; a partly deleted template set still fails.
+deleteGatekeeperDefaultConstraints() {
+  if [ -n "$($kubectlbin api-resources --api-group=constraints.gatekeeper.sh -o name 2>/dev/null)" ]; then
+    $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/constraints | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
+  fi
+}
+
 {{- if index .reducers "distributionModulesPolicyType" }}
 
 deleteGatekeeper() {
@@ -181,7 +190,7 @@ deleteGatekeeper() {
   $kubectlbin delete --ignore-not-found --wait --timeout=600s mutatingwebhookconfiguration -l gatekeeper.sh/system=yes
   $kubectlbin delete --ignore-not-found --wait --timeout=600s ingress -n gatekeeper-system gpm
   $kubectlbin delete --ignore-not-found --wait --timeout=600s ingress -n pomerium gpm
-  $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/constraints | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
+  deleteGatekeeperDefaultConstraints
   $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/config | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
   $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/templates | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
   $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/gpm | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
@@ -231,7 +240,7 @@ deleteGatekeeper
 
 deleteGatekeeperDefaultPolicies() {
   if $kubectlbin get crd constrainttemplates.templates.gatekeeper.sh > /dev/null 2>&1; then
-    $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/constraints | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
+    deleteGatekeeperDefaultConstraints
     $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/config | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
     $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/templates | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
     echo "Gatekeeper default policies resources deleted"
