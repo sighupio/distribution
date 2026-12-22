@@ -106,6 +106,7 @@ The name of the cluster. It will also be used as a prefix for all the other reso
 | [registry](#specdistributioncommonregistry)                             | `string`  | Optional |
 | [relativeVendorPath](#specdistributioncommonrelativevendorpath)         | `string`  | Optional |
 | [tolerations](#specdistributioncommontolerations)                       | `array`   | Optional |
+| [versionCheckEnabled](#specdistributioncommonversioncheckenabled)       | `boolean` | Optional |
 
 ### Description
 
@@ -206,6 +207,12 @@ The key of the toleration
 ### Description
 
 The value of the toleration
+
+## .spec.distribution.common.versionCheckEnabled
+
+### Description
+
+Set to false to disable the check for new SD versions. The check sends two requests each day to the SIGHUP registry (`registry.sighup.io`), also when `registry` points to a mirror: one for the next SD version for the same Kubernetes version, and one for the first SD version for the next Kubernetes version. When a version is available, the `SDNewVersionAvailable` alert fires. The check is active only with the `prometheus` and `mimir` monitoring types. Default is `true`.
 
 ## .spec.distribution.customPatches
 

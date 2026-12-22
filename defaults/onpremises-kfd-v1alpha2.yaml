@@ -17,6 +17,7 @@ data:
     provider:
       type: onpremises
     networkPoliciesEnabled: false
+    versionCheckEnabled: true
   # the module section will be used to fine tune each module behaviour and configuration
   modules:
     # ingress module configuration
