@@ -142,17 +142,4 @@ $kustomizebin build $vendorPath/modules/opa/katalog/kyverno/policies | $kubectlb
 {{- end }}
 {{- end }}
 
-
-{{- if eq .spec.distribution.modules.policy.type "gatekeeper" }}
-{{- if not .spec.distribution.modules.policy.gatekeeper.installDefaultPolicies }}
-
-echo "Cleaning up Gatekeeper default policies..."
-
-$kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/constraints | $kubectlbin delete --ignore-not-found --wait --timeout=180s -f -
-$kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/config | $kubectlbin delete --ignore-not-found --wait --timeout=180s -f -
-$kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/templates | $kubectlbin delete --ignore-not-found --wait --timeout=180s -f -
-
-{{- end }}
-{{- end }}
-
 echo "Apply script completed."
