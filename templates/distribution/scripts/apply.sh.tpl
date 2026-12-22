@@ -142,20 +142,4 @@ $kustomizebin build $vendorPath/modules/opa/katalog/kyverno/policies | $kubectlb
 {{- end }}
 {{- end }}
 
-
-{{- if eq .spec.distribution.modules.policy.type "gatekeeper" }}
-{{- if not .spec.distribution.modules.policy.gatekeeper.installDefaultPolicies }}
-
-echo "Cleaning up Gatekeeper default policies..."
-
-# kubectl delete fails on a missing constraint kind even with --ignore-not-found.
-if [ -n "$($kubectlbin api-resources --api-group=constraints.gatekeeper.sh -o name 2>/dev/null)" ]; then
-  $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/constraints | $kubectlbin delete --ignore-not-found --wait --timeout=180s -f -
-fi
-$kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/config | $kubectlbin delete --ignore-not-found --wait --timeout=180s -f -
-$kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/templates | $kubectlbin delete --ignore-not-found --wait --timeout=180s -f -
-
-{{- end }}
-{{- end }}
-
 echo "Apply script completed."
