@@ -43,6 +43,26 @@ spec:
         kubernetes: "1.37"
 ---
 apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: sd-version-check-too-far-behind
+  namespace: monitoring
+spec:
+  jobName: sd-version-check
+  # One request a day for each probe.
+  interval: 24h
+  module: http_2xx
+  prober:
+    url: blackbox-exporter.monitoring.svc:19115
+  targets:
+    staticConfig:
+      static:
+        - https://registry.sighup.io/api/v2.0/projects/sd/repositories/distribution/artifacts/v1.39.0
+      labels:
+        release: v1.39.0
+        kubernetes: "1.39"
+---
+apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   name: sd-version-check
@@ -63,3 +83,10 @@ spec:
             last_over_time(probe_http_status_code{job="sd-version-check",release="v1.37.0"}[49h]) == 200
           labels:
             severity: info
+        - alert: SDVersionTooFarBehind
+          annotations:
+            summary: The SD version of this cluster is too far behind.
+            description: "This cluster runs SD v1.36.1, and SD {{ $labels.release }} (Kubernetes {{ $labels.kubernetes }}) is already available. Plan an upgrade."
+          expr: last_over_time(probe_http_status_code{job="sd-version-check",release="v1.39.0"}[49h]) == 200
+          labels:
+            severity: warning

@@ -9,7 +9,7 @@ Welcome to the latest release of SD maintained by SIGHUP by ReeVo team.
 
 ## New features 🌟
 
-- [[#673](https://github.com/sighupio/distribution/pull/673)] SD now tells you when a newer SD version is available. The new `SDNewVersionAvailable` alert (severity `info`) fires when the next SD version for your Kubernetes version is released, or when the first SD version for the next Kubernetes version is released. The check needs the `prometheus` or `mimir` monitoring type. It is on by default and sends two requests a day to `registry.sighup.io`, also when `spec.distribution.common.registry` points to a mirror. To disable it, set `spec.distribution.common.versionCheckEnabled` to `false`.
+- [[#673](https://github.com/sighupio/distribution/pull/673)] SD now tells you when a newer SD version is available. The new `SDNewVersionAvailable` alert (severity `info`) fires when the next SD version for your Kubernetes version is released, or when the first SD version for the next Kubernetes version is released. The new `SDVersionTooFarBehind` alert (severity `warning`) fires when an SD version that is three Kubernetes versions ahead of yours is released. The check needs the `prometheus` or `mimir` monitoring type. It is on by default and sends three requests a day to `registry.sighup.io`, also when `spec.distribution.common.registry` points to a mirror. To disable it, set `spec.distribution.common.versionCheckEnabled` to `false`.
 
 ## Bug fixes 🐞
 

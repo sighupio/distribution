@@ -1098,7 +1098,7 @@
         },
         "versionCheckEnabled": {
           "type": "boolean",
-          "description": "Set to false to disable the check for new SD versions. The check sends two requests each day to the SIGHUP registry (`registry.sighup.io`), also when `registry` points to a mirror: one for the next SD version for the same Kubernetes version, and one for the first SD version for the next Kubernetes version. When a version is available, the `SDNewVersionAvailable` alert fires. The check is active only with the `prometheus` and `mimir` monitoring types. Default is `true`."
+          "description": "Set to false to disable the check for new SD versions. The check sends three requests each day to the SIGHUP registry (`registry.sighup.io`), also when `registry` points to a mirror: one for the next SD version for the same Kubernetes version, one for the first SD version for the next Kubernetes version, and one for the first SD version that is three Kubernetes versions ahead. When one of the first two is available, the `SDNewVersionAvailable` alert fires. When the third is available, the `SDVersionTooFarBehind` alert fires. The check is active only with the `prometheus` and `mimir` monitoring types. Default is `true`."
         }
       }
     },
