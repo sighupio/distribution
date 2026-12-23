@@ -700,3 +700,77 @@ test_schema() {
 
     test_schema "public" "immutable-kfd-v1alpha2" "135-ok" expect_ok
 }
+
+@test "136 - ok" {
+    info
+
+    test_schema "public" "immutable-kfd-v1alpha2" "136-ok" expect_ok
+}
+
+@test "136 - no" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/infrastructure/nodes/0/systemd/units/0" "additional properties" || return $?
+        assert_error_contains "/spec/infrastructure/nodes/0/systemd/units/0" "'enbled'" || return $?
+    }
+
+    test_schema "public" "immutable-kfd-v1alpha2" "136-no" expect
+}
+
+@test "137 - no" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/infrastructure/nodes/0/systemd/units/0/enabled" "got string, want boolean" || return $?
+    }
+
+    test_schema "public" "immutable-kfd-v1alpha2" "137-no" expect
+}
+
+@test "138 - no" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/infrastructure/nodes/0/systemd/units/0" "got string, want object" || return $?
+    }
+
+    test_schema "public" "immutable-kfd-v1alpha2" "138-no" expect
+}
+
+@test "139 - no" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/infrastructure/nodes/0/systemd/units/0/dropins/0" "additional properties" || return $?
+        assert_error_contains "/spec/infrastructure/nodes/0/systemd/units/0/dropins/0" "'contnts'" || return $?
+    }
+
+    test_schema "public" "immutable-kfd-v1alpha2" "139-no" expect
+}
+
+@test "140 - ok" {
+    info
+
+    test_schema "public" "immutable-kfd-v1alpha2" "140-ok" expect_ok
+}
+
+@test "140 - no" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/infrastructure/nodes/0/systemd" "got string, want object" || return $?
+    }
+
+    test_schema "public" "immutable-kfd-v1alpha2" "140-no" expect
+}
