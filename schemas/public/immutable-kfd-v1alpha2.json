@@ -1000,8 +1000,9 @@
       ]
     },
     "Spec.Infrastructure.Node.Systemd": {
-      "description": "Describes the desired state of the systemd units.",
+      "type": "object",
       "additionalProperties": false,
+      "description": "Describes the desired state of the systemd units.",
       "properties": {
         "units": {
           "type": "array",

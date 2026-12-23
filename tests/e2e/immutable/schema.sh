@@ -756,3 +756,21 @@ test_schema() {
 
     test_schema "public" "immutable-kfd-v1alpha2" "139-no" expect
 }
+
+@test "140 - ok" {
+    info
+
+    test_schema "public" "immutable-kfd-v1alpha2" "140-ok" expect_ok
+}
+
+@test "140 - no" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/infrastructure/nodes/0/systemd" "got string, want object" || return $?
+    }
+
+    test_schema "public" "immutable-kfd-v1alpha2" "140-no" expect
+}
