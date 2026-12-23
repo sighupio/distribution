@@ -1263,6 +1263,10 @@
         "registry": {
           "type": "string",
           "description": "URL of the registry where to pull images from for the Distribution phase. (Default is `registry.sighup.io/fury`).\n\nNOTE: If plugins are pulling from the default registry, the registry will be replaced for the plugin too."
+        },
+        "versionCheckEnabled": {
+          "type": "boolean",
+          "description": "Set to false to disable the check for new SD versions. The check sends three requests each day to the SIGHUP registry (`registry.sighup.io`), also when `registry` points to a mirror: one for the next SD version for the same Kubernetes version, one for the first SD version for the next Kubernetes version, and one for the first SD version that is three Kubernetes versions ahead. When one of the first two is available, the `SDNewVersionAvailable` alert fires. When the third is available, the `SDVersionTooFarBehind` alert fires. The check is active only with the `prometheus` and `mimir` monitoring types. Default is `true`."
         }
       }
     },

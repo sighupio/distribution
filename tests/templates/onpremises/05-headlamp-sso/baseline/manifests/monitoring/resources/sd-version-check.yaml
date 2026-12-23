@@ -1,0 +1,92 @@
+# Copyright (c) 2017-present SIGHUP s.r.l All rights reserved.
+# Use of this source code is governed by a BSD-style
+# license that can be found in the LICENSE file.
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: sd-version-check-same-kubernetes
+  namespace: monitoring
+spec:
+  jobName: sd-version-check
+  # One request a day for each probe.
+  interval: 24h
+  module: http_2xx
+  prober:
+    url: blackbox-exporter.monitoring.svc:19115
+  targets:
+    staticConfig:
+      static:
+        - https://registry.sighup.io/api/v2.0/projects/sd/repositories/distribution/artifacts/v1.36.2
+      labels:
+        release: v1.36.2
+        kubernetes: "1.36"
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: sd-version-check-next-kubernetes
+  namespace: monitoring
+spec:
+  jobName: sd-version-check
+  # One request a day for each probe.
+  interval: 24h
+  module: http_2xx
+  prober:
+    url: blackbox-exporter.monitoring.svc:19115
+  targets:
+    staticConfig:
+      static:
+        - https://registry.sighup.io/api/v2.0/projects/sd/repositories/distribution/artifacts/v1.37.0
+      labels:
+        release: v1.37.0
+        kubernetes: "1.37"
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: sd-version-check-too-far-behind
+  namespace: monitoring
+spec:
+  jobName: sd-version-check
+  # One request a day for each probe.
+  interval: 24h
+  module: http_2xx
+  prober:
+    url: blackbox-exporter.monitoring.svc:19115
+  targets:
+    staticConfig:
+      static:
+        - https://registry.sighup.io/api/v2.0/projects/sd/repositories/distribution/artifacts/v1.39.0
+      labels:
+        release: v1.39.0
+        kubernetes: "1.39"
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sd-version-check
+  namespace: monitoring
+  labels:
+    role: alert-rules
+spec:
+  groups:
+    - name: sd-version-check
+      rules:
+        - alert: SDNewVersionAvailable
+          annotations:
+            summary: A newer SD version is available.
+            description: "SD {{ $labels.release }} (Kubernetes {{ $labels.kubernetes }}) is available. This cluster runs SD v1.36.1."
+          expr: |-
+            last_over_time(probe_http_status_code{job="sd-version-check",release="v1.36.2"}[49h]) == 200
+            or
+            last_over_time(probe_http_status_code{job="sd-version-check",release="v1.37.0"}[49h]) == 200
+          labels:
+            severity: info
+        - alert: SDVersionTooFarBehind
+          annotations:
+            summary: The SD version of this cluster is too far behind.
+            description: "This cluster runs SD v1.36.1, and SD {{ $labels.release }} (Kubernetes {{ $labels.kubernetes }}) is already available. Plan an upgrade."
+          expr: last_over_time(probe_http_status_code{job="sd-version-check",release="v1.39.0"}[49h]) == 200
+          labels:
+            severity: warning
