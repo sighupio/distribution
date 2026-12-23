@@ -3061,8 +3061,10 @@
           "else": {
             "properties": {
               "provider": {
-                "basicAuth": {
-                  "type": "null"
+                "properties": {
+                  "basicAuth": {
+                    "type": "null"
+                  }
                 }
               }
             }

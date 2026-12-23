@@ -406,3 +406,33 @@ test_schema() {
 
     test_schema "public" "ekscluster-kfd-v1alpha2" "016-no" expect
 }
+
+@test "017 - no (basicAuth block with the none type)" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/distribution/modules/auth/provider/basicAuth" "got object, want null" || return $?
+    }
+
+    test_schema "public" "ekscluster-kfd-v1alpha2" "017-no" expect
+}
+
+@test "KFDDistribution 001 - ok (basicAuth block with the basicAuth type)" {
+    info
+
+    test_schema "public" "kfddistribution-kfd-v1alpha2" "001-ok" expect_ok
+}
+
+@test "KFDDistribution 001 - no (basicAuth block with the none type)" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/distribution/modules/auth/provider/basicAuth" "got object, want null" || return $?
+    }
+
+    test_schema "public" "kfddistribution-kfd-v1alpha2" "001-no" expect
+}

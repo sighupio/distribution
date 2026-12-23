@@ -700,3 +700,21 @@ test_schema() {
 
     test_schema "public" "immutable-kfd-v1alpha2" "135-ok" expect_ok
 }
+
+@test "140 - ok (basicAuth block with the basicAuth type)" {
+    info
+
+    test_schema "public" "immutable-kfd-v1alpha2" "140-ok" expect_ok
+}
+
+@test "140 - no (basicAuth block with the none type)" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/distribution/modules/auth/provider/basicAuth" "got object, want null" || return $?
+    }
+
+    test_schema "public" "immutable-kfd-v1alpha2" "140-no" expect
+}

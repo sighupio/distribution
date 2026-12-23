@@ -1,0 +1,45 @@
+# Copyright (c) 2017-present SIGHUP s.r.l All rights reserved.
+# Use of this source code is governed by a BSD-style
+# license that can be found in the LICENSE file.
+
+# Tests the following cases:
+
+# Given a valid KFDDistribution config
+# And "spec.distribution.modules.auth.provider.type" is "basicAuth"
+# And "spec.distribution.modules.auth.provider.basicAuth" is specified
+# When I validate the config against the schema
+# Then no errors are returned
+
+---
+apiVersion: kfd.sighup.io/v1alpha2
+kind: KFDDistribution
+metadata:
+  name: auth-basic-auth
+spec:
+  distributionVersion: dummy
+  distribution:
+    kubeconfig: path/to/kubeconfig
+    modules:
+      networking:
+        type: none
+      ingress:
+        baseDomain: example.local
+        nginx:
+          type: single
+        certManager:
+          clusterIssuer:
+            name: letsencrypt-example
+            email: example@example.local
+            type: http01
+      logging:
+        type: none
+      policy:
+        type: none
+      dr:
+        type: none
+      auth:
+        provider:
+          type: basicAuth
+          basicAuth:
+            username: admin
+            password: admin
