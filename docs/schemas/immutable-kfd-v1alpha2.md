@@ -6590,7 +6590,7 @@ The contents to append. Mutually exclusive with source and local.
 
 ### Description
 
-A local path to the contents to append, relative to the directory specified by the --files-dir command-line argument. Mutually exclusive with source and inline.
+The path to a local file with the contents to append. The path is relative to the folder of the configuration file (`furyctl.yaml`), and the local file must be inside that folder. Mutually exclusive with source and inline.
 
 ## .spec.infrastructure.nodes.storage.files.append.source
 
@@ -6682,7 +6682,7 @@ The contents of the file. Mutually exclusive with source and local.
 
 ### Description
 
-A local path to the contents of the file, relative to the directory specified by the --files-dir command-line argument. Mutually exclusive with source and inline.
+The path to a local file with the contents of the file. The path is relative to the folder of the configuration file (`furyctl.yaml`), and the local file must be inside that folder. Mutually exclusive with source and inline.
 
 ## .spec.infrastructure.nodes.storage.files.contents.source
 

@@ -603,7 +603,7 @@
                   },
                   "local": {
                     "type": "string",
-                    "description": "A local path to the contents of the file, relative to the directory specified by the --files-dir command-line argument. Mutually exclusive with source and inline."
+                    "description": "The path to a local file with the contents of the file. The path is relative to the folder of the configuration file (`furyctl.yaml`), and the local file must be inside that folder. Mutually exclusive with source and inline."
                   },
                   "http_headers": {
                     "type": "array",
@@ -664,7 +664,7 @@
                     },
                     "local": {
                       "type": "string",
-                      "description": "A local path to the contents to append, relative to the directory specified by the --files-dir command-line argument. Mutually exclusive with source and inline."
+                      "description": "The path to a local file with the contents to append. The path is relative to the folder of the configuration file (`furyctl.yaml`), and the local file must be inside that folder. Mutually exclusive with source and inline."
                     },
                     "http_headers": {
                       "type": "array",
