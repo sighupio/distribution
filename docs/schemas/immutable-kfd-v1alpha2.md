@@ -6984,9 +6984,68 @@ Describes the desired state of the systemd units.
 
 ## .spec.infrastructure.nodes.systemd.units
 
+### Properties
+
+| Property                                                 | Type      | Required |
+|:---------------------------------------------------------|:----------|:---------|
+| [contents](#specinfrastructurenodessystemdunitscontents) | `string`  | Optional |
+| [dropins](#specinfrastructurenodessystemdunitsdropins)   | `array`   | Optional |
+| [enabled](#specinfrastructurenodessystemdunitsenabled)   | `boolean` | Optional |
+| [mask](#specinfrastructurenodessystemdunitsmask)         | `boolean` | Optional |
+| [name](#specinfrastructurenodessystemdunitsname)         | `string`  | Required |
+
 ### Description
 
 the list of systemd units. Every unit must have a unique name.
+
+## .spec.infrastructure.nodes.systemd.units.contents
+
+### Description
+
+The content of the Unit file
+
+## .spec.infrastructure.nodes.systemd.units.dropins
+
+### Properties
+
+| Property                                                        | Type     | Required |
+|:----------------------------------------------------------------|:---------|:---------|
+| [contents](#specinfrastructurenodessystemdunitsdropinscontents) | `string` | Optional |
+| [name](#specinfrastructurenodessystemdunitsdropinsname)         | `string` | Required |
+
+### Description
+
+The list of drop-ins for the unit. Every drop-in must have a unique name.
+
+## .spec.infrastructure.nodes.systemd.units.dropins.contents
+
+### Description
+
+The content of the drop-in
+
+## .spec.infrastructure.nodes.systemd.units.dropins.name
+
+### Description
+
+The name of the drop-in. This must be suffixed with ".conf"
+
+## .spec.infrastructure.nodes.systemd.units.enabled
+
+### Description
+
+Whether or not the service shall be enabled. When true, the service is enabled. When false, the service is disabled. When omitted, the service is unmodified. In order for this to have any effect, the unit must have an install section.
+
+## .spec.infrastructure.nodes.systemd.units.mask
+
+### Description
+
+Whether or not the service shall be masked. When true, the service is masked by symlinking it to /dev/null.
+
+## .spec.infrastructure.nodes.systemd.units.name
+
+### Description
+
+The name of the unit. This must be suffixed with a valid unit type (e.g. "thing.service")
 
 ## .spec.infrastructure.proxy
 
