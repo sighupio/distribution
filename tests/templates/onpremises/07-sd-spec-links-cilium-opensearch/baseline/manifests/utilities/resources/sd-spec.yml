@@ -66,7 +66,7 @@ data:
         "logging": "v5.5.1",
         "monitoring": "v4.3.0",
         "networking": "v4.1.0",
-        "opa": "v1.19.0",
+        "opa": "main",
         "tracing": "v1.6.0",
         "utilities": "v1.0.0"
       },
