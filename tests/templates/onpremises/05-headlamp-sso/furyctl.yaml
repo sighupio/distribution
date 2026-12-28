@@ -20,6 +20,10 @@ spec:
     controlPlaneAddress: api.example.com
     podCidr: 10.0.0.0/16
     svcCidr: 10.1.0.0/16
+    advanced:
+      oidc:
+        issuer_url: https://login.example.com
+        client_id: dummy-oidc-client-id
     loadBalancers:
       enabled: false
     masters:

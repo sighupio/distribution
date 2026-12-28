@@ -1,0 +1,11 @@
+# git archive leaves these out of the release artifacts (registry.sighup.io/sd/distribution). furyctl does not read them.
+/tests export-ignore
+/docs export-ignore
+/.github export-ignore
+/.rules export-ignore
+/.drone.yml export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore
+/mise.toml export-ignore
+/ROADMAP.md export-ignore
+/MAINTENANCE.md export-ignore

@@ -172,3 +172,41 @@ test_schema() {
 
     test_schema "public" "onpremises-kfd-v1alpha2" "006-no" expect_no
 }
+
+@test "008 - ok (headlamp sso with API server OIDC)" {
+    info
+
+    test_schema "public" "onpremises-kfd-v1alpha2" "008-ok" expect_ok
+}
+
+@test "008 - no (headlamp sso without API server OIDC)" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/kubernetes" "missing property" || return $?
+        assert_error_contains "/spec/kubernetes" "'advanced'" || return $?
+    }
+
+    test_schema "public" "onpremises-kfd-v1alpha2" "008-no" expect
+}
+
+@test "009 - no (headlamp sso without OIDC issuer_url and client_id)" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/kubernetes/advanced/oidc" "missing properties" || return $?
+        assert_error_contains "/spec/kubernetes/advanced/oidc" "'issuer_url', 'client_id'" || return $?
+    }
+
+    test_schema "public" "onpremises-kfd-v1alpha2" "009-no" expect
+}
+
+@test "010 - ok (headlamp token-auth without API server OIDC)" {
+    info
+
+    test_schema "public" "onpremises-kfd-v1alpha2" "010-ok" expect_ok
+}

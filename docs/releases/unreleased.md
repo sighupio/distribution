@@ -10,6 +10,7 @@ Welcome to the latest release of SD maintained by SIGHUP by ReeVo team.
 ## New features 🌟
 
 - [[#668](https://github.com/sighupio/distribution/pull/668)] On the EKSCluster kind, the new `furyctl create vpn-client`, `furyctl delete vpn-client`, `furyctl get vpn-clients` and `furyctl renew vpn-server-certificate` commands manage the VPN clients and the VPN server certificate.
+- [[#666](https://github.com/sighupio/distribution/pull/666)] On the OnPremises and Immutable kinds, the schema now requires `spec.kubernetes.advanced.oidc.issuer_url` and `spec.kubernetes.advanced.oidc.client_id` when `spec.distribution.modules.utilities.headlamp.type` is `sso`. Before, furyctl accepted the `sso` type without OIDC on the API server. Headlamp forwards the OIDC token of the user to the API server, so every request failed. A configuration that sets the Headlamp type to `sso` without these fields now fails validation: set them before you upgrade. This fixes [#660](https://github.com/sighupio/distribution/issues/660).
 
 ## Bug fixes 🐞
 
