@@ -3157,6 +3157,17 @@
                 ]
               }
             }
+          },
+          "else": {
+            "properties": {
+              "provider": {
+                "properties": {
+                  "basicAuth": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
           }
         },
         {
