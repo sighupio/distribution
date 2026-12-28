@@ -603,7 +603,7 @@
                   },
                   "local": {
                     "type": "string",
-                    "description": "A local path to the contents of the file, relative to the directory specified by the --files-dir command-line argument. Mutually exclusive with source and inline."
+                    "description": "The path to a local file with the contents of the file. The path is relative to the folder of the configuration file (`furyctl.yaml`), and the local file must be inside that folder. Mutually exclusive with source and inline."
                   },
                   "http_headers": {
                     "type": "array",
@@ -664,7 +664,7 @@
                     },
                     "local": {
                       "type": "string",
-                      "description": "A local path to the contents to append, relative to the directory specified by the --files-dir command-line argument. Mutually exclusive with source and inline."
+                      "description": "The path to a local file with the contents to append. The path is relative to the folder of the configuration file (`furyctl.yaml`), and the local file must be inside that folder. Mutually exclusive with source and inline."
                     },
                     "http_headers": {
                       "type": "array",
@@ -1000,43 +1000,58 @@
       ]
     },
     "Spec.Infrastructure.Node.Systemd": {
-      "description": "Describes the desired state of the systemd units.",
+      "type": "object",
       "additionalProperties": false,
+      "description": "Describes the desired state of the systemd units.",
       "properties": {
         "units": {
           "type": "array",
           "description": "the list of systemd units. Every unit must have a unique name.",
           "items": {
-            "name": {
-              "type": "string",
-              "description": "The name of the unit. This must be suffixed with a valid unit type (e.g. \"thing.service\")"
-            },
-            "enabled": {
-              "type": "boolean",
-              "description": "Whether or not the service shall be enabled. When true, the service is enabled. When false, the service is disabled. When omitted, the service is unmodified. In order for this to have any effect, the unit must have an install section."
-            },
-            "mask": {
-              "type": "boolean",
-              "description": "Whether or not the service shall be masked. When true, the service is masked by symlinking it to /dev/null."
-            },
-            "contents": {
-              "type": "string",
-              "description": "The content of the Unit file"
-            },
-            "dropins": {
-              "type": "array",
-              "description": "The list of drop-ins for the unit. Every drop-in must have a unique name.",
-              "items": {
-                "name": {
-                  "type": "string",
-                  "description": "The name of the the drop-in. This must be suffixed with \".conf\""
-                },
-                "contents": {
-                  "type": "string",
-                  "description": "The content of the drop-in"
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The name of the unit. This must be suffixed with a valid unit type (e.g. \"thing.service\")"
+              },
+              "enabled": {
+                "type": "boolean",
+                "description": "Whether or not the service shall be enabled. When true, the service is enabled. When false, the service is disabled. When omitted, the service is unmodified. In order for this to have any effect, the unit must have an install section."
+              },
+              "mask": {
+                "type": "boolean",
+                "description": "Whether or not the service shall be masked. When true, the service is masked by symlinking it to /dev/null."
+              },
+              "contents": {
+                "type": "string",
+                "description": "The content of the Unit file"
+              },
+              "dropins": {
+                "type": "array",
+                "description": "The list of drop-ins for the unit. Every drop-in must have a unique name.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "The name of the drop-in. This must be suffixed with \".conf\""
+                    },
+                    "contents": {
+                      "type": "string",
+                      "description": "The content of the drop-in"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ]
                 }
               }
-            }
+            },
+            "required": [
+              "name"
+            ]
           }
         }
       }
