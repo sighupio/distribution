@@ -175,24 +175,6 @@ deleteLoggingOperator
 
 {{- if index .reducers "distributionModulesPolicyType" }}
 
-deleteGatekeeper() {
-
-  $kubectlbin delete --ignore-not-found --wait --timeout=600s validatingwebhookconfiguration -l gatekeeper.sh/system=yes
-  $kubectlbin delete --ignore-not-found --wait --timeout=600s mutatingwebhookconfiguration -l gatekeeper.sh/system=yes
-  $kubectlbin delete --ignore-not-found --wait --timeout=600s ingress -n gatekeeper-system gpm
-  $kubectlbin delete --ignore-not-found --wait --timeout=600s ingress -n pomerium gpm
-  $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/constraints | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
-  $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/config | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
-  $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/templates | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
-  $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/gpm | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
-{{- if ne .spec.distribution.modules.monitoring.type "none" }}
-  $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/monitoring | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
-{{- end }}
-  $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/core | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
-  $kubectlbin delete --ignore-not-found --wait --timeout=600s -A networkpolicy -l cluster.kfd.sighup.io/policy-type=gatekeeper
-  echo "Gatekeeper resources deleted"
-}
-
 deleteKyverno() {
   $kustomizebin build $vendorPath/modules/opa/katalog/kyverno/policies | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
   $kustomizebin build $vendorPath/modules/opa/katalog/kyverno/core | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
@@ -210,14 +192,6 @@ deleteKyverno
 
 {{- end }}
 
-{{- if eq .reducers.distributionModulesPolicyType.to "none" }}
-
-{{- if eq .reducers.distributionModulesPolicyType.from "gatekeeper" }}
-deleteGatekeeper
-{{- end }}
-
-{{- end }}
-
 {{- end }} # end distributionModulesPolicyType
 
 # ██   ██ ██    ██ ██    ██     ██████   █████  ████████ ███████     ██████   ██████  ██      ██  ██████ ██ ███████ ███████
@@ -226,26 +200,6 @@ deleteGatekeeper
 # ██  ██     ██     ██  ██     ██    ██ ██   ██    ██    ██          ██      ██    ██ ██      ██ ██      ██ ██           ██
 # ██   ██    ██      ████   ▄█  ██████  ██   ██    ██    ███████     ██       ██████  ███████ ██  ██████ ██ ███████ ███████
 
-
-{{- if index .reducers "distributionModulesPolicyGatekeeperInstallDefaultPolicies" }}
-
-deleteGatekeeperDefaultPolicies() {
-  $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/constraints | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
-  $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/config | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
-  $kustomizebin build $vendorPath/modules/opa/katalog/gatekeeper/rules/templates | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
-  echo "Gatekeeper default policies resources deleted"
-}
-
-# from enabled
-{{- if .reducers.distributionModulesPolicyGatekeeperInstallDefaultPolicies.from }}
-# to disabled
-{{- if not .reducers.distributionModulesPolicyGatekeeperInstallDefaultPolicies.to }}
-# changing from true to false -> delete the policies
-deleteGatekeeperDefaultPolicies
-{{- end }}
-{{- end }}
-
-{{- end }} # end distributionModulesPolicyGatekeeperInstallDefaultPolicies
 
 {{- if index .reducers "distributionModulesPolicyKyvernoInstallDefaultPolicies" }}
 

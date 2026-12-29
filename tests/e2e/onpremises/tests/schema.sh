@@ -210,3 +210,21 @@ test_schema() {
 
     test_schema "public" "onpremises-kfd-v1alpha2" "010-ok" expect_ok
 }
+
+@test "011 - ok (basicAuth block with the basicAuth type)" {
+    info
+
+    test_schema "public" "onpremises-kfd-v1alpha2" "011-ok" expect_ok
+}
+
+@test "011 - no (basicAuth block with the sso type)" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/distribution/modules/auth/provider/basicAuth" "got object, want null" || return $?
+    }
+
+    test_schema "public" "onpremises-kfd-v1alpha2" "011-no" expect
+}
