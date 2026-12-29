@@ -19,11 +19,23 @@ resources:
   - ../../../vendor/modules/monitoring/katalog/grafana
   - ../../../vendor/modules/monitoring/katalog/prometheus-operated
   - resources/ingress-infra.yml
+  - resources/sd-version-check.yaml
 
 
 
 patches:
   - path: patches/infra-nodes.yml
+  - target:
+      kind: PrometheusRule
+      name: blackbox-exporter-rules
+      namespace: monitoring
+    patch: |-
+      - op: test
+        path: /spec/groups/0/rules/0/expr
+        value: probe_success == 0
+      - op: replace
+        path: /spec/groups/0/rules/0/expr
+        value: probe_success{job!="sd-version-check"} == 0
   - path: patches/alertmanager-operated.yml
   - path: patches/prometheus-operated.yml
   - patch: |-

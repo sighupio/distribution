@@ -9,6 +9,8 @@
 {{- $haproxyType := .spec.distribution.modules.ingress.haproxy.type }}
 {{- $isBYOIC := .spec.distribution.modules.ingress.byoic.enabled }}
 {{- $hasAnyIngress := or (ne .spec.distribution.modules.ingress.nginx.type "none") (ne $haproxyType "none") $isBYOIC }}
+{{- /* Only Prometheus and Mimir evaluate the rules of the check. */}}
+{{- $versionCheck := and .spec.distribution.common.versionCheckEnabled (eq $monitoringType "prometheus" "mimir") }}
 {{- $defaultKubeProxyType := "ipvs" }}
 {{- if eq $providerType "immutable" }}
   {{- $defaultKubeProxyType = "nftables" }}
@@ -63,6 +65,9 @@ resources:
 {{- if eq $monitoringType "prometheusAgent" }}
   - ./resources/prometheus-agent/
 {{- end }}
+{{- if $versionCheck }}
+  - resources/sd-version-check.yaml
+{{- end }}
 {{- if or .spec.distribution.modules.monitoring.alertmanager.deadManSwitchWebhookUrl .spec.distribution.modules.monitoring.alertmanager.slackWebhookUrl }}
   - secrets/alertmanager.yml
 {{- end }}
@@ -73,6 +78,20 @@ resources:
 
 patches:
   - path: patches/infra-nodes.yml
+{{- if $versionCheck }}
+  {{- /* A 404 of the SD version check means "not released", not a failure. */}}
+  - target:
+      kind: PrometheusRule
+      name: blackbox-exporter-rules
+      namespace: monitoring
+    patch: |-
+      - op: test
+        path: /spec/groups/0/rules/0/expr
+        value: probe_success == 0
+      - op: replace
+        path: /spec/groups/0/rules/0/expr
+        value: probe_success{job!="sd-version-check"} == 0
+{{- end }}
 {{- if .spec | digAny "kubernetes" "etcd" nil }}
   - patch: |-
       $patch: delete

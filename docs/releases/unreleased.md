@@ -13,6 +13,10 @@ Welcome to the latest release of SD maintained by SIGHUP by ReeVo team.
 - [[#674](https://github.com/sighupio/distribution/issues/674)] Immutable: the schema now validates the units in `spec.infrastructure.nodes[].systemd.units` and their `dropins`. A configuration with an unknown key, a wrong type, no `name` defined or an empty `systemd` was accepted before and now fails validation: correct it before you upgrade.
 - [[#676](https://github.com/sighupio/distribution/issues/676)] All kinds: the schema now refuses `spec.distribution.modules.auth.provider.basicAuth` when `provider.type` is not `basicAuth`. A configuration with an unused `basicAuth` block was accepted before and now fails validation: remove the block, or set the type to `basicAuth`, before you upgrade.
 
+## New features 🌟
+
+- [[#673](https://github.com/sighupio/distribution/pull/673)] SD now tells you when a newer SD version is available with 2 new alerts: `SDNewVersionAvailable` when there are newer versions released and `SDVersionTooFarBehind` when an SD version that is three Kubernetes versions ahead of yours is released. It is on by default, to disable it set `spec.distribution.common.versionCheckEnabled` to `false`.
+
 ## Bug fixes 🐞
 
 - [[#652](https://github.com/sighupio/distribution/issues/652)] When `spec.distribution.modules.ingress.certManager.clusterIssuer.type` is `http01` and HAProxy uses `tls.provider: certManager`, the ClusterIssuer could not issue certificates. The HTTP-01 solver set the class with `class`, which sets only the `kubernetes.io/ingress.class` annotation. HAProxy ignores this annotation, so the challenge got a 404. The NGINX and HAProxy solvers now set `ingressClassName`.

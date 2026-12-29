@@ -102,13 +102,14 @@ The name of the cluster. It will also be used as a prefix for all the other reso
 
 ### Properties
 
-| Property                                                        | Type     | Required |
-|:----------------------------------------------------------------|:---------|:---------|
-| [nodeSelector](#specdistributioncommonnodeselector)             | `object` | Optional |
-| [provider](#specdistributioncommonprovider)                     | `object` | Optional |
-| [registry](#specdistributioncommonregistry)                     | `string` | Optional |
-| [relativeVendorPath](#specdistributioncommonrelativevendorpath) | `string` | Optional |
-| [tolerations](#specdistributioncommontolerations)               | `array`  | Optional |
+| Property                                                          | Type      | Required |
+|:------------------------------------------------------------------|:----------|:---------|
+| [nodeSelector](#specdistributioncommonnodeselector)               | `object`  | Optional |
+| [provider](#specdistributioncommonprovider)                       | `object`  | Optional |
+| [registry](#specdistributioncommonregistry)                       | `string`  | Optional |
+| [relativeVendorPath](#specdistributioncommonrelativevendorpath)   | `string`  | Optional |
+| [tolerations](#specdistributioncommontolerations)                 | `array`   | Optional |
+| [versionCheckEnabled](#specdistributioncommonversioncheckenabled) | `boolean` | Optional |
 
 ### Description
 
@@ -203,6 +204,12 @@ The key of the toleration
 ### Description
 
 The value of the toleration
+
+## .spec.distribution.common.versionCheckEnabled
+
+### Description
+
+Set to false to disable the check for new SD versions. The check sends three requests each day to the SIGHUP registry (`registry.sighup.io`), also when `registry` points to a mirror: one for the next SD version for the same Kubernetes version, one for the first SD version for the next Kubernetes version, and one for the first SD version that is three Kubernetes versions ahead. When one of the first two is available, the `SDNewVersionAvailable` alert fires. When the third is available, the `SDVersionTooFarBehind` alert fires. The check is active only with the `prometheus` and `mimir` monitoring types. Default is `true`.
 
 ## .spec.distribution.customPatches
 
