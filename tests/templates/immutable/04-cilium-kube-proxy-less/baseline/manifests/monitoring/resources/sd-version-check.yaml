@@ -78,15 +78,15 @@ spec:
             summary: A newer SD version is available.
             description: "SD {{ $labels.release }} (Kubernetes {{ $labels.kubernetes }}) is available. This cluster runs SD v1.36.1."
           expr: |-
-            max_over_time(probe_success{job="sd-version-check",release="v1.36.2"}[49h]) == 1
+            max_over_time(probe_success{job="sd-version-check",release="v1.36.2"}[73h]) == 1
             or
-            max_over_time(probe_success{job="sd-version-check",release="v1.37.0"}[49h]) == 1
+            max_over_time(probe_success{job="sd-version-check",release="v1.37.0"}[73h]) == 1
           labels:
             severity: info
         - alert: SDVersionTooFarBehind
           annotations:
             summary: The SD version of this cluster is too far behind.
             description: "This cluster runs SD v1.36.1, and SD {{ $labels.release }} (Kubernetes {{ $labels.kubernetes }}) is already available. Plan an upgrade."
-          expr: max_over_time(probe_success{job="sd-version-check",release="v1.39.0"}[49h]) == 1
+          expr: max_over_time(probe_success{job="sd-version-check",release="v1.39.0"}[73h]) == 1
           labels:
             severity: warning

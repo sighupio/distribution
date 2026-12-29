@@ -65,16 +65,16 @@ spec:
             summary: A newer SD version is available.
             description: "SD {{ "{{ $labels.release }}" }} (Kubernetes {{ "{{ $labels.kubernetes }}" }}) is available. This cluster runs SD {{ $current }}."
           expr: |-
-            max_over_time(probe_success{job="sd-version-check",release="{{ $sameKubernetes }}"}[49h]) == 1
+            max_over_time(probe_success{job="sd-version-check",release="{{ $sameKubernetes }}"}[73h]) == 1
             or
-            max_over_time(probe_success{job="sd-version-check",release="{{ $nextKubernetes }}"}[49h]) == 1
+            max_over_time(probe_success{job="sd-version-check",release="{{ $nextKubernetes }}"}[73h]) == 1
           labels:
             severity: info
         - alert: SDVersionTooFarBehind
           annotations:
             summary: The SD version of this cluster is too far behind.
             description: "This cluster runs SD {{ $current }}, and SD {{ "{{ $labels.release }}" }} (Kubernetes {{ "{{ $labels.kubernetes }}" }}) is already available. Plan an upgrade."
-          expr: max_over_time(probe_success{job="sd-version-check",release="{{ $tooFarBehind }}"}[49h]) == 1
+          expr: max_over_time(probe_success{job="sd-version-check",release="{{ $tooFarBehind }}"}[73h]) == 1
           labels:
             severity: warning
 {{- end }}
