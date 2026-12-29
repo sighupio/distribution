@@ -2,20 +2,19 @@
 
 set -e
 
-kappbin="{{ .paths.kapp }}"
-helmbin="{{ .paths.helm }}"
-kubectlbin="{{ .paths.kubectl }}"
-yqbin="{{ .paths.yq }}"
+. "$(dirname "$0")/common.sh"
 
 # Deletes exactly one plugin removed from spec.plugins; furyctl calls it once per removed item.
 # kapp keeps the objects it ignores by default (the PVCs created by a StatefulSet), unless the plugin holds their Namespace. helm uninstall keeps the custom resource definitions that the chart does not template.
 # A missing namespace would make helm act on its default namespace, so a wrong argument count is refused too.
 case "$1:$#" in
   kustomize:2)
-    storageClasses="$("$kappbin" inspect -a "kfd-plugin-$2" -n kube-system --filter-kind StorageClass --json 2> /dev/null | "$yqbin" -p json '.Tables[].Rows[].name')"
+    objects="$(appObjects "kfd-plugin-$2")"
+    storageClasses="$(printf '%s\n' "$objects" | "$yqbin" '.[] | select(.kind == "StorageClass") | .metadata.name')"
     ;;
   helm:3)
-    storageClasses="$("$helmbin" get manifest "$2" -n "$3" 2> /dev/null | "$yqbin" ea 'select(.kind == "StorageClass") | .metadata.name')"
+    manifest="$(releaseManifest "$2" "$3")"
+    storageClasses="$(printf '%s\n' "$manifest" | "$yqbin" ea 'select(.kind == "StorageClass") | .metadata.name')"
     ;;
   *)
     echo "usage: prune.sh kustomize <name> | prune.sh helm <name> <namespace>" >&2
@@ -23,15 +22,14 @@ case "$1:$#" in
     ;;
 esac
 
-# As delete.sh does for a whole cluster: a StorageClass provider goes only when no bound PVC uses its StorageClasses.
-# shellcheck disable=SC2016 # $scs and $sc are yq variables.
+# Unlike delete.sh, the cluster stays in use: the PVCs in the plugin's own namespaces block too, so no namespace is passed.
 if [ -n "$storageClasses" ]; then
-  used="$("$kubectlbin" get persistentvolumeclaims -A -o json | SCS="$storageClasses" "$yqbin" -p json '
-    (strenv(SCS) | split("\n")) as $scs | .items[] | select(.status.phase == "Bound")
-    | select(.spec.storageClassName as $sc | $scs | any_c(. == $sc)) | .metadata.namespace + "/" + .metadata.name')"
-  if [ -n "$used" ]; then
-    echo "Cannot delete the $1 plugin $2: delete or move these PersistentVolumeClaims of its StorageClasses first:" >&2
-    printf '%s\n' "$used" >&2
+  # shellcheck disable=SC2034 # storageInUse reads it.
+  providers="$(printf '%s\t%s\t' "$2" "$(echo "$storageClasses" | paste -s -d, -)")"
+  inUse="$(storageInUse)"
+  if [ -n "$inUse" ]; then
+    # The message goes last: furyctl shows only the last lines of the output.
+    printf '%s\nCannot delete the %s plugin %s: delete or move these PersistentVolumeClaims first.\n' "$inUse" "$1" "$2" >&2
     exit 1
   fi
 fi
