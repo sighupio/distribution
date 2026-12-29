@@ -15,8 +15,10 @@ resources:
 {{- if eq .spec.distribution.modules.policy.type "gatekeeper" }}
   - {{ print $vendorPrefix "/modules/opa/katalog/gatekeeper/core" }}
   - {{ print $vendorPrefix "/modules/opa/katalog/gatekeeper/gpm" }}
+  - {{ print $vendorPrefix "/modules/opa/katalog/gatekeeper/kapp/webhook-cert.yaml" }}
   {{- if .spec.distribution.modules.policy.gatekeeper.installDefaultPolicies }}
   - {{ print $vendorPrefix "/modules/opa/katalog/gatekeeper/rules" }}
+  - {{ print $vendorPrefix "/modules/opa/katalog/gatekeeper/kapp/exists.yaml" }}
   {{- end }}
   {{- if ne .spec.distribution.modules.monitoring.type "none" }}
   - {{ print $vendorPrefix "/modules/opa/katalog/gatekeeper/monitoring" }}
