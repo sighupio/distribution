@@ -228,3 +228,45 @@ test_schema() {
 
     test_schema "public" "onpremises-kfd-v1alpha2" "011-no" expect
 }
+
+@test "012 - ok (OIDC with an HTTPS issuer_url and a client_id)" {
+    info
+
+    test_schema "public" "onpremises-kfd-v1alpha2" "012-ok" expect_ok
+}
+
+@test "012 - no (OIDC with an empty issuer_url)" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/kubernetes/advanced/oidc/issuer_url" "does not match pattern" || return $?
+    }
+
+    test_schema "public" "onpremises-kfd-v1alpha2" "012-no" expect
+}
+
+@test "013 - no (OIDC with an HTTP issuer_url)" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/kubernetes/advanced/oidc/issuer_url" "does not match pattern" || return $?
+    }
+
+    test_schema "public" "onpremises-kfd-v1alpha2" "013-no" expect
+}
+
+@test "014 - no (OIDC with an empty client_id)" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/kubernetes/advanced/oidc/client_id" "minLength: got 0, want 1" || return $?
+    }
+
+    test_schema "public" "onpremises-kfd-v1alpha2" "014-no" expect
+}

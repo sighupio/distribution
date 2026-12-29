@@ -701,10 +701,12 @@
       "properties": {
         "issuer_url": {
           "type": "string",
-          "description": "The issuer URL of the OIDC provider. For the Dex of the Auth module, the URL is `https://login.<baseDomain>`, or `https://<host>` when `.spec.distribution.modules.auth.overrides.ingresses.dex.host` is set."
+          "pattern": "^https\\:\\/\\/.+$",
+          "description": "The issuer URL of the OIDC provider. It must use the `https` scheme, because the API server accepts only HTTPS issuers. For the Dex of the Auth module, the URL is `https://login.<baseDomain>`, or `https://<host>` when `.spec.distribution.modules.auth.overrides.ingresses.dex.host` is set."
         },
         "client_id": {
           "type": "string",
+          "minLength": 1,
           "description": "The client ID of the Kubernetes API in the OIDC provider. The API server accepts only the tokens that have this value as audience. When `.spec.distribution.modules.utilities.headlamp.type` is `sso`, this field and `issuer_url` are required, and the API server also accepts the `pomerium` audience. For the Dex of the Auth module, set it to the same value as `.spec.distribution.modules.auth.oidcKubernetesAuth.clientID`."
         },
         "ca_file": {
