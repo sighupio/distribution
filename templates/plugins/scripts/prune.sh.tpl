@@ -5,7 +5,7 @@ set -e
 . "$(dirname "$0")/common.sh"
 
 # Deletes exactly one plugin removed from spec.plugins; furyctl calls it once per removed item.
-# A kustomize plugin leaves its PVCs in the cluster, written in the plugin or created by a StatefulSet, unless the plugin holds their Namespace. helm uninstall deletes the PVCs that the chart templates, and keeps the custom resource definitions that the chart does not template.
+# A kustomize plugin leaves its PVs in the cluster, and its PVCs, written in the plugin or created by a StatefulSet, unless the plugin holds their Namespace. helm uninstall deletes the PVCs that the chart templates, and keeps the custom resource definitions that the chart does not template.
 # With --check it only checks that the plugin can be deleted, prints the PVCs that go with it, and deletes nothing.
 check=false
 if [ "${1:-}" = "--check" ]; then
@@ -64,8 +64,9 @@ if [ "$check" = true ]; then
 fi
 
 if [ "$1" = kustomize ]; then
-  # kapp does not delete the PVCs of a StatefulSet, but waits for them until the timeout: the filter leaves all the PVCs out. kapp then keeps the app record, and uses it again if the plugin comes back.
-  exec "$kappbin" delete -a "kfd-plugin-$2" -n kube-system -y --wait-timeout 15m --filter '{"not":{"resource":{"kinds":["PersistentVolumeClaim"]}}}'
+  # kapp does not delete the PVCs of a StatefulSet, but waits for them until the timeout: the filter leaves all the PVCs out. It leaves the PVs out too, because a PV is not deleted while its PVC exists. kapp then keeps the app record, and uses it again if the plugin comes back.
+  # A plugin with another name can take these PVs and PVCs only after their label kapp.k14s.io/app is removed.
+  exec "$kappbin" delete -a "kfd-plugin-$2" -n kube-system -y --wait-timeout 15m --filter '{"not":{"resource":{"kinds":["PersistentVolumeClaim","PersistentVolume"]}}}'
 fi
 
 exec "$helmbin" uninstall "$2" -n "$3" --ignore-not-found --wait --timeout 15m
