@@ -7715,6 +7715,10 @@ The path to the certificate for the CA that signed the identity provider's web c
 
 The client ID of the Kubernetes API in the OIDC provider. The API server accepts only the tokens that have this value as audience. When `.spec.distribution.modules.utilities.headlamp.type` is `sso`, this field and `issuer_url` are required, and the API server also accepts the `pomerium` audience. For the Dex of the Auth module, set it to the same value as `.spec.distribution.modules.auth.oidcKubernetesAuth.clientID`.
 
+### Constraints
+
+**minimum length**: the minimum number of characters for this string is: `1`
+
 ## .spec.kubernetes.advanced.oidc.group_prefix
 
 ### Description
@@ -7737,7 +7741,17 @@ Prefix prepended to group claims to prevent clashes with existing names (such as
 
 ### Description
 
-The issuer URL of the OIDC provider. For the Dex of the Auth module, the URL is `https://login.<baseDomain>`, or `https://<host>` when `.spec.distribution.modules.auth.overrides.ingresses.dex.host` is set.
+The issuer URL of the OIDC provider. It must use the `https` scheme, because the API server accepts only HTTPS issuers. For the Dex of the Auth module, the URL is `https://login.<baseDomain>`, or `https://<host>` when `.spec.distribution.modules.auth.overrides.ingresses.dex.host` is set.
+
+### Constraints
+
+**pattern**: the string must match the following regular expression:
+
+```regexp
+^https\:\/\/.+$
+```
+
+[try pattern](https://regexr.com/?expression=^https\:\\/\\/.%2B$)
 
 ## .spec.kubernetes.advanced.oidc.username_claim
 

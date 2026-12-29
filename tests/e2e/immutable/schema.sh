@@ -810,3 +810,45 @@ test_schema() {
 
     test_schema "public" "immutable-kfd-v1alpha2" "142-no" expect
 }
+
+@test "143 - ok (OIDC with an HTTPS issuer_url and a client_id)" {
+    info
+
+    test_schema "public" "immutable-kfd-v1alpha2" "143-ok" expect_ok
+}
+
+@test "143 - no (OIDC with an empty issuer_url)" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/kubernetes/advanced/oidc/issuer_url" "does not match pattern" || return $?
+    }
+
+    test_schema "public" "immutable-kfd-v1alpha2" "143-no" expect
+}
+
+@test "144 - no (OIDC with an HTTP issuer_url)" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/kubernetes/advanced/oidc/issuer_url" "does not match pattern" || return $?
+    }
+
+    test_schema "public" "immutable-kfd-v1alpha2" "144-no" expect
+}
+
+@test "145 - no (OIDC with an empty client_id)" {
+    info
+
+    expect() {
+        expect_no "${1}"
+
+        assert_error_contains "/spec/kubernetes/advanced/oidc/client_id" "minLength: got 0, want 1" || return $?
+    }
+
+    test_schema "public" "immutable-kfd-v1alpha2" "145-no" expect
+}
