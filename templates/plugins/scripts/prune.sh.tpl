@@ -6,7 +6,7 @@ set -e
 
 # Deletes exactly one plugin removed from spec.plugins; furyctl calls it once per removed item.
 # A kustomize plugin leaves its PVCs in the cluster, written in the plugin or created by a StatefulSet, unless the plugin holds their Namespace. helm uninstall deletes the PVCs that the chart templates, and keeps the custom resource definitions that the chart does not template.
-# With --check it only checks that the plugin can be deleted, and deletes nothing.
+# With --check it only checks that the plugin can be deleted, prints the PVCs that go with it, and deletes nothing.
 check=false
 if [ "${1:-}" = "--check" ]; then
   check=true
@@ -42,6 +42,24 @@ if [ -n "$storageClasses" ]; then
 fi
 
 if [ "$check" = true ]; then
+  # A Namespace takes all its PVCs with it. helm also deletes the PVCs of the chart, except the ones it is told to keep.
+  written=""
+  if [ "$1" = kustomize ]; then
+    namespaces="$(printf '%s\n' "$objects" | "$yqbin" '.[] | select(.kind == "Namespace") | .metadata.name')"
+  else
+    namespaces="$(printf '%s\n' "$manifest" | "$yqbin" ea 'select(.kind == "Namespace") | .metadata.name')"
+    written="$(printf '%s\n' "$manifest" | NS="$3" "$yqbin" -N 'select(.kind == "PersistentVolumeClaim" and .metadata.annotations["helm.sh/resource-policy"] != "keep")
+      | (.metadata.namespace // strenv(NS)) + "/" + .metadata.name')"
+  fi
+  if [ -n "$namespaces$written" ]; then
+    pvcs="$("$kubectlbin" get persistentvolumeclaims -A -o json)"
+    # shellcheck disable=SC2016 # $nss, $written, $ns and $pvc are yq variables.
+    printf '%s\n' "$pvcs" | NSS="$namespaces" WRITTEN="$written" "$yqbin" -p json -o yaml '
+      (strenv(NSS) | split("\n")) as $nss | (strenv(WRITTEN) | split("\n")) as $written
+      | .items[] | select((.metadata.namespace as $ns | $nss | any_c(. == $ns))
+        or ((.metadata.namespace + "/" + .metadata.name) as $pvc | $written | any_c(. == $pvc)))
+      | "PersistentVolumeClaim " + .metadata.namespace + "/" + .metadata.name'
+  fi
   exit 0
 fi
 
