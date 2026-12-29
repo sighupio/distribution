@@ -8,6 +8,7 @@ kind: Ingress
 metadata:
   labels:
     cluster.kfd.sighup.io/useful-link.enable: "true"
+    {{- template "http01SolverLabel" (dict "module" "tracing" "package" "minio" "spec" .spec) }}
   annotations:
     cluster.kfd.sighup.io/useful-link.url: https://{{ template "minioTracingUrl" .spec }}
     cluster.kfd.sighup.io/useful-link.name: "MinIO Tracing"

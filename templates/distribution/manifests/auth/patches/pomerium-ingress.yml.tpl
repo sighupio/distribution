@@ -20,6 +20,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  {{- template "http01SolverLabel" (dict "module" "auth" "package" "pomerium" "labelsKey" true "spec" .spec) }}
   annotations:
     {{- if eq $tlsProvider "certManager" }}
     {{ template "certManagerClusterIssuer" . }}

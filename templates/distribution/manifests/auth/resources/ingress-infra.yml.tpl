@@ -19,6 +19,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  {{- template "http01SolverLabel" (dict "module" "auth" "package" "dex" "labelsKey" true "spec" .spec) }}
   annotations:
     {{- if eq $tlsProvider "certManager" }}
     {{ template "certManagerClusterIssuer" . }}
@@ -50,6 +51,7 @@ kind: Ingress
 metadata:
   labels:
     cluster.kfd.sighup.io/useful-link.enable: "true"
+    {{- template "http01SolverLabel" (dict "module" "auth" "package" "gangplank" "spec" .spec) }}
   annotations:
     cluster.kfd.sighup.io/useful-link.url: https://{{ template "gangplankUrl" .spec }}
     cluster.kfd.sighup.io/useful-link.name: "Gangplank"

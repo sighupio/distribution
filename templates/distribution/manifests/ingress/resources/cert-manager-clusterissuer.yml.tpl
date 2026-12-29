@@ -52,7 +52,15 @@ spec:
 {{- end }}
 {{- /* HAProxy solver */}}
 {{- if and $haproxyEnabled $haproxyCertManager }}
+    {{- if and $nginxEnabled $nginxCertManager }}
+    {{- /* cert-manager uses the first solver that has no selector. Without this selector, NGINX gets all the challenges. */}}
+    - selector:
+        matchLabels:
+          cluster.kfd.sighup.io/http01-solver: haproxy
+      http01:
+    {{- else }}
     - http01:
+    {{- end }}
         ingress:
           ingressClassName: {{ if eq .spec.distribution.modules.ingress.haproxy.type "dual" }}haproxy-external{{ else }}haproxy{{ end }}
           podTemplate:

@@ -1,0 +1,30 @@
+# Copyright (c) 2017-present SIGHUP s.r.l All rights reserved.
+# Use of this source code is governed by a BSD-style
+# license that can be found in the LICENSE file.
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sd-ui-reader
+  namespace: headlamp
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    # The distribution summary every SD plugin reads.
+    resourceNames: ["sd-spec"]
+    verbs: ["get", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sd-ui-reader
+  namespace: headlamp
+subjects:
+  - kind: Group
+    name: "oidc:sd-ui-viewers"
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: sd-ui-reader

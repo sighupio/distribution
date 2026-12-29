@@ -255,6 +255,29 @@ cert-manager.io/cluster-issuer: {{ .spec.distribution.modules.ingress.certManage
 {{- end -}}
 {{ end }}
 
+{{/* http01SolverLabel { module: <module>, package: <package>, labelsKey: <true to render also "labels:">, spec: "." }
+     When NGINX and HAProxy both use cert-manager, the HAProxy HTTP-01 solver selects this label.
+     It does not depend on NGINX, so that the label does not change when NGINX is enabled or disabled.
+     Unlike annotations, cert-manager also copies new labels to the Certificates that exist.
+*/}}
+{{- define "http01SolverLabel" -}}
+{{- $ingress := .spec.distribution.modules.ingress -}}
+{{- $class := default "" (index $ingress "infrastructureIngressController") -}}
+{{- if index . "module" -}}
+  {{- $package := index (index .spec.distribution.modules .module).overrides.ingresses .package -}}
+  {{- $class = default $class $package.ingressClass -}}
+{{- end -}}
+{{- if and (not $class) (eq $ingress.nginx.type "none") (ne $ingress.haproxy.type "none") -}}
+  {{- $class = "haproxy" -}}
+{{- end -}}
+{{- if and (hasPrefix "haproxy" $class) (eq $ingress.haproxy.tls.provider "certManager") -}}
+{{- if index . "labelsKey" }}
+  labels:
+{{- end }}
+    cluster.kfd.sighup.io/http01-solver: haproxy
+{{- end -}}
+{{- end -}}
+
 {{ define "byoicAnnotations" }}
 {{- $byoic := .spec.distribution.modules.ingress.byoic -}}
 {{- if $byoic.enabled -}}
