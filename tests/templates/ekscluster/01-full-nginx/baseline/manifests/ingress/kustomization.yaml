@@ -20,6 +20,7 @@ resources:
   - ../../../vendor/modules/ingress/katalog/forecastle
   - ../../../vendor/modules/ingress/katalog/cert-manager
   - resources/ingress-infra.yml
+  - resources/haproxy-loadbalancerclass-rebase.yml
   - secrets/tls.yml
 
 

@@ -54,10 +54,17 @@ additionalKappArgs="-f ../../vendor/modules/opa/katalog/tests/kapp/exists.yaml"
     {{- end }}
 {{- end }}
 
+# The default update strategy of kapp stops on an update that the API server refuses. Do not set fallback-on-replace
+# here by default: it deletes the resource first, also when the new manifest is not valid.
+kappStrategyArgs=""
+{{- if .options | digAny "replaceResources" false }}
+kappStrategyArgs="--apply-default-update-strategy=fallback-on-replace"
+{{- end }}
+
 # Retry kapp deploy once on failure
-if ! "$kappbin" deploy -a kfd -n kube-system -f out.yaml $additionalKappArgs --allow-all-ns -y --default-label-scoping-rules=false --apply-default-update-strategy=fallback-on-replace --wait-timeout 120m0s --apply-timeout 120m0s --apply-concurrency 20 2>&1 ; then
+if ! "$kappbin" deploy -a kfd -n kube-system -f out.yaml $additionalKappArgs --allow-all-ns -y --default-label-scoping-rules=false $kappStrategyArgs --wait-timeout 120m0s --apply-timeout 120m0s --apply-concurrency 20 2>&1 ; then
   echo "kapp deploy failed at first attempt retrying a second time..."
-  "$kappbin" deploy -a kfd -n kube-system -f out.yaml $additionalKappArgs --allow-all-ns -y --default-label-scoping-rules=false --apply-default-update-strategy=fallback-on-replace --wait-timeout 120m0s --apply-timeout 120m0s --apply-concurrency 20 2>&1
+  "$kappbin" deploy -a kfd -n kube-system -f out.yaml $additionalKappArgs --allow-all-ns -y --default-label-scoping-rules=false $kappStrategyArgs --wait-timeout 120m0s --apply-timeout 120m0s --apply-concurrency 20 2>&1
 fi
 
 echo "Executing cleanup migrations on values that can be nil..."

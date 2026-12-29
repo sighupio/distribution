@@ -7,6 +7,9 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
   name: headlamp
+  annotations:
+    # roleRef is immutable: without this annotation, a change of headlamp.clusterRole fails.
+    kapp.k14s.io/update-strategy: fallback-on-replace
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
