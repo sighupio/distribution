@@ -58,23 +58,23 @@ spec:
   groups:
     - name: sd-version-check
       rules:
-        {{- /* With a 24h interval, a plain instant query is empty 5m after each probe. The 49h window */}}
-        {{- /* survives one missed probe. The release matchers resolve the alert right after an upgrade. */}}
+        {{- /* One 200 in the window is enough: a release does not go away, so a later 503 or a missed probe */}}
+        {{- /* must not resolve the alert. The release matchers resolve it right after an upgrade. */}}
         - alert: SDNewVersionAvailable
           annotations:
             summary: A newer SD version is available.
             description: "SD {{ "{{ $labels.release }}" }} (Kubernetes {{ "{{ $labels.kubernetes }}" }}) is available. This cluster runs SD {{ $current }}."
           expr: |-
-            last_over_time(probe_http_status_code{job="sd-version-check",release="{{ $sameKubernetes }}"}[49h]) == 200
+            max_over_time(probe_success{job="sd-version-check",release="{{ $sameKubernetes }}"}[49h]) == 1
             or
-            last_over_time(probe_http_status_code{job="sd-version-check",release="{{ $nextKubernetes }}"}[49h]) == 200
+            max_over_time(probe_success{job="sd-version-check",release="{{ $nextKubernetes }}"}[49h]) == 1
           labels:
             severity: info
         - alert: SDVersionTooFarBehind
           annotations:
             summary: The SD version of this cluster is too far behind.
             description: "This cluster runs SD {{ $current }}, and SD {{ "{{ $labels.release }}" }} (Kubernetes {{ "{{ $labels.kubernetes }}" }}) is already available. Plan an upgrade."
-          expr: last_over_time(probe_http_status_code{job="sd-version-check",release="{{ $tooFarBehind }}"}[49h]) == 200
+          expr: max_over_time(probe_success{job="sd-version-check",release="{{ $tooFarBehind }}"}[49h]) == 1
           labels:
             severity: warning
 {{- end }}
