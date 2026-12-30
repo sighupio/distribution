@@ -1555,6 +1555,19 @@ Whether to install or not the snapshotController component in the cluster. Befor
 | [nginx](#specdistributionmodulesingressnginx)                                                     | `object` | Required |
 | [overrides](#specdistributionmodulesingressoverrides)                                             | `object` | Optional |
 
+### Description
+
+Configuration for the Ingress module.
+
+The `nginx`, `haproxy` and `byoic` options are independent. You can enable one, more than one, or none of them. If all of them are disabled, no infrastructural ingresses will be created.
+
+By default, the infrastructural ingresses use the first enabled option in this order:
+1. `nginx`, when `nginx.type` is not `none`.
+2. `haproxy`, when `haproxy.type` is not `none`.
+3. `byoic`, when `byoic.enabled` is `true`. The ingress class is `byoic.ingressClass`.
+
+To use a different enabled controller, set `infrastructureIngressController`.
+
 ## .spec.distribution.modules.ingress.baseDomain
 
 ### Description
@@ -2103,7 +2116,7 @@ The signing key file's content. You can use the `"{file://<path>}"` notation to 
 ### Description
 
 The type of the Ingress nginx controller, options are:
-- `none`: no ingress controller will be installed and no infrastructural ingresses will be created.
+- `none`: the Ingress nginx controller will not be installed.
 - `single`: a single ingress controller with ingress class `nginx` will be installed to manage all the ingress resources, infrastructural ingresses will be created.
 - `dual`: two independent ingress controllers will be installed, one for the `internal` ingress class intended for private ingresses and one for the `external` ingress class intended for public ingresses. SD infrastructural ingresses wil use the `internal` ingress class when using the dual type.
 
