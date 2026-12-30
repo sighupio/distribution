@@ -57,6 +57,10 @@ if [ -n "$storageClasses" ]; then
 fi
 
 if [ "$check" = true ]; then
+  # No bound PVC uses these StorageClasses, but the next PVC can stay Pending without the provisioner.
+  if [ -n "$storageClasses" ]; then
+    printf '%s\n' "$storageClasses" | sort -u | sed 's/.*/StorageClass &, which may stop creating volumes/'
+  fi
   # A Namespace takes all its PVCs with it. helm also deletes the PVCs of the chart, except the ones it is told to keep.
   written=""
   if [ "$1" = kustomize ]; then
