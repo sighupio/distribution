@@ -176,8 +176,17 @@ deleteLoggingOperator
 {{- if index .reducers "distributionModulesPolicyType" }}
 
 deleteKyverno() {
-  $kustomizebin build $vendorPath/modules/opa/katalog/kyverno/policies | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
-  $kustomizebin build $vendorPath/modules/opa/katalog/kyverno/core | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
+  # The CRDs are already gone when a previous apply failed after deleting them.
+  if $kubectlbin get crd clusterpolicies.kyverno.io > /dev/null 2>&1; then
+    $kustomizebin build $vendorPath/modules/opa/katalog/kyverno/policies | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
+  fi
+
+  $kustomizebin build $vendorPath/modules/opa/katalog/kyverno/core > delete-kyverno.yaml
+  # Not conditional on the monitoring type: when it changes from none in the same apply, the CRDs are not installed yet.
+  if ! $kubectlbin get apiservice v1.monitoring.coreos.com > /dev/null 2>&1; then
+    $yqbin -i 'select(.apiVersion != "monitoring.coreos.com/v1")' delete-kyverno.yaml
+  fi
+  $kubectlbin delete --ignore-not-found --wait --timeout=600s -f delete-kyverno.yaml
   $kubectlbin delete --ignore-not-found --wait --timeout=600s validatingwebhookconfiguration -l webhook.kyverno.io/managed-by=kyverno
   $kubectlbin delete --ignore-not-found --wait --timeout=600s mutatingwebhookconfiguration -l webhook.kyverno.io/managed-by=kyverno
   $kubectlbin delete --ignore-not-found --wait --timeout=600s -A networkpolicy -l cluster.kfd.sighup.io/policy-type=kyverno
