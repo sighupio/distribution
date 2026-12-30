@@ -60,6 +60,8 @@ if [ "$check" = true ]; then
   # A Namespace takes all its PVCs with it. helm also deletes the PVCs of the chart, except the ones it is told to keep.
   written=""
   if [ "$1" = kustomize ]; then
+    # kapp leaves these objects in the cluster.
+    objects="$(printf '%s\n' "$objects" | "$yqbin" -o json -I0 '[.[] | select(.metadata.annotations["kapp.k14s.io/delete-strategy"] != "orphan")]')"
     namespaces="$(printf '%s\n' "$objects" | "$yqbin" '.[] | select(.kind == "Namespace") | .metadata.name')"
     crds="$(printf '%s\n' "$objects" | "$yqbin" '.[] | select(.kind == "CustomResourceDefinition") | .metadata.name')"
     # kapp takes over an object that no app owns, and deletes it with the plugin: such an object is older than the app record.
