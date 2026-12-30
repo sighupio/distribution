@@ -2103,7 +2103,7 @@ The signing key file's content. You can use the `"{file://<path>}"` notation to 
 ### Description
 
 The type of the Ingress nginx controller, options are:
-- `none`: no ingress controller will be installed and no infrastructural ingresses will be created.
+- `none`: the Ingress nginx controller will not be installed.
 - `single`: a single ingress controller with ingress class `nginx` will be installed to manage all the ingress resources, infrastructural ingresses will be created.
 - `dual`: two independent ingress controllers will be installed, one for the `internal` ingress class intended for private ingresses and one for the `external` ingress class intended for public ingresses. SD infrastructural ingresses wil use the `internal` ingress class when using the dual type.
 
