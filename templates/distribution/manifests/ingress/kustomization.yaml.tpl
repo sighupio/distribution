@@ -60,7 +60,7 @@ resources:
   - resources/ingress-infra.yml
 {{- end }}
 
-{{- if and (eq .spec.distribution.common.provider.type "eks") (ne $haproxyType "none") }}
+{{- if and (eq .spec.distribution.common.provider.type "eks") (or (ne .spec.distribution.modules.ingress.nginx.type "none") (ne $haproxyType "none")) }}
   - resources/haproxy-loadbalancerclass-rebase.yml
 {{- end }}
 
@@ -83,6 +83,20 @@ patches:
 
 {{- if ne .spec.distribution.modules.ingress.nginx.type "none" }}
   - path: patches/nginx-kapp-group.yml
+{{- end }}
+
+{{- if ne $haproxyType "none" }}
+  # The template of a Job is immutable, so an update of the CRD Jobs must replace them.
+  - target:
+      kind: Job
+      namespace: ingress-haproxy
+    patch: |-
+      apiVersion: batch/v1
+      kind: Job
+      metadata:
+        name: not-used
+        annotations:
+          kapp.k14s.io/update-strategy: fallback-on-replace
 {{- end }}
 
 {{- if eq .spec.distribution.common.provider.type "eks" }}

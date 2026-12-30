@@ -24,6 +24,17 @@ patches:
   - path: patches/cert-manager-kapp-group.yml
   # cert-manager is always deployed, so we need to patch at least it to include the selectors
   - path: patches/infra-nodes.yml
+  # The template of a Job is immutable, so an update of the CRD Jobs must replace them.
+  - target:
+      kind: Job
+      namespace: ingress-haproxy
+    patch: |-
+      apiVersion: batch/v1
+      kind: Job
+      metadata:
+        name: not-used
+        annotations:
+          kapp.k14s.io/update-strategy: fallback-on-replace
   - target:
       group: apps
       version: v1

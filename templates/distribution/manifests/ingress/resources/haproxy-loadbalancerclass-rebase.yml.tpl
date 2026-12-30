@@ -3,7 +3,7 @@
 # license that can be found in the LICENSE file.
 
 {{- if eq .spec.distribution.common.provider.type "eks" }}
-{{- if ne .spec.distribution.modules.ingress.haproxy.type "none" }}
+{{- if or (ne .spec.distribution.modules.ingress.nginx.type "none") (ne .spec.distribution.modules.ingress.haproxy.type "none") }}
 ---
 apiVersion: kapp.k14s.io/v1alpha1
 kind: Config
