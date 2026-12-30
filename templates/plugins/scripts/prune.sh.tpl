@@ -6,7 +6,7 @@ set -e
 
 # Deletes exactly one plugin removed from spec.plugins; furyctl calls it once per removed item.
 # A kustomize plugin leaves its PVs in the cluster, and its PVCs, written in the plugin or created by a StatefulSet, unless the plugin holds their Namespace. helm uninstall deletes the PVCs that the chart templates, and keeps the custom resource definitions that the chart does not template.
-# With --check it only checks that the plugin can be deleted, prints the PVCs that go with it, and deletes nothing.
+# With --check it only checks that the plugin can be deleted, prints the Namespaces and the PVCs that go with it, and deletes nothing.
 check=false
 if [ "${1:-}" = "--check" ]; then
   check=true
@@ -47,12 +47,16 @@ if [ "$check" = true ]; then
   if [ "$1" = kustomize ]; then
     namespaces="$(printf '%s\n' "$objects" | "$yqbin" '.[] | select(.kind == "Namespace") | .metadata.name')"
   else
-    namespaces="$(printf '%s\n' "$manifest" | "$yqbin" ea 'select(.kind == "Namespace") | .metadata.name')"
+    namespaces="$(printf '%s\n' "$manifest" | "$yqbin" -N 'select(.kind == "Namespace" and .metadata.annotations["helm.sh/resource-policy"] != "keep") | .metadata.name')"
     written="$(printf '%s\n' "$manifest" | NS="$3" "$yqbin" -N 'select(.kind == "PersistentVolumeClaim" and .metadata.annotations["helm.sh/resource-policy"] != "keep")
       | (.metadata.namespace // strenv(NS)) + "/" + .metadata.name')"
   fi
   if [ -n "$namespaces$written" ]; then
     pvcs="$("$kubectlbin" get persistentvolumeclaims -A -o json)"
+    # A Namespace can also hold objects of other plugins or of the user.
+    if [ -n "$namespaces" ]; then
+      printf '%s\n' "$namespaces" | sed 's/.*/Namespace &, with everything in it/'
+    fi
     # shellcheck disable=SC2016 # $nss, $written, $ns and $pvc are yq variables.
     printf '%s\n' "$pvcs" | NSS="$namespaces" WRITTEN="$written" "$yqbin" -p json -o yaml '
       (strenv(NSS) | split("\n")) as $nss | (strenv(WRITTEN) | split("\n")) as $written
