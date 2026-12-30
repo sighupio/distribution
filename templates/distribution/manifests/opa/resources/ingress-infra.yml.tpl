@@ -8,6 +8,7 @@ kind: Ingress
 metadata:
   labels:
     cluster.kfd.sighup.io/useful-link.enable: "true"
+    {{- template "http01SolverLabel" (dict "module" "policy" "package" "gpm" "spec" .spec) }}
   annotations:
     cluster.kfd.sighup.io/useful-link.url: https://{{ template "gpmUrl" .spec }}
     cluster.kfd.sighup.io/useful-link.name: "Gatekeeper Policy Manager"

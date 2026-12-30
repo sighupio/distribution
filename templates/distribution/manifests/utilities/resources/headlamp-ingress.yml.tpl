@@ -26,6 +26,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  {{- template "http01SolverLabel" (dict "labelsKey" true "spec" .spec) }}
   name: headlamp
 {{- if $isSSO }}
   namespace: pomerium

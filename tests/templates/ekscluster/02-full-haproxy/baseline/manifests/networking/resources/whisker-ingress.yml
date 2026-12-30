@@ -8,6 +8,7 @@ kind: Ingress
 metadata:
   labels:
     cluster.kfd.sighup.io/useful-link.enable: "true"
+    cluster.kfd.sighup.io/http01-solver: haproxy
   annotations:
     cluster.kfd.sighup.io/useful-link.url: https://whisker.internal.example.com
     cluster.kfd.sighup.io/useful-link.name: "Calico Whisker UI"

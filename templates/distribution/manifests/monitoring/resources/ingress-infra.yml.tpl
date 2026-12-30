@@ -8,6 +8,7 @@ kind: Ingress
 metadata:
   labels:
     cluster.kfd.sighup.io/useful-link.enable: "true"
+    {{- template "http01SolverLabel" (dict "module" "monitoring" "package" "alertmanager" "spec" .spec) }}
   annotations:
     cluster.kfd.sighup.io/useful-link.url: https://{{ template "alertmanagerUrl" .spec }}
     cluster.kfd.sighup.io/useful-link.name: "Alertmanager"
@@ -53,6 +54,7 @@ kind: Ingress
 metadata:
   labels:
     cluster.kfd.sighup.io/useful-link.enable: "true"
+    {{- template "http01SolverLabel" (dict "module" "monitoring" "package" "grafana" "spec" .spec) }}
   annotations:
     cluster.kfd.sighup.io/useful-link.url: https://{{ template "grafanaUrl" .spec }}
     cluster.kfd.sighup.io/useful-link.name: "Grafana"
@@ -98,6 +100,7 @@ kind: Ingress
 metadata:
   labels:
     cluster.kfd.sighup.io/useful-link.enable: "true"
+    {{- template "http01SolverLabel" (dict "module" "monitoring" "package" "prometheus" "spec" .spec) }}
   annotations:
     cluster.kfd.sighup.io/useful-link.url: https://{{ template "prometheusUrl" .spec }}
     cluster.kfd.sighup.io/useful-link.name: "Prometheus"
@@ -146,6 +149,7 @@ kind: Ingress
 metadata:
   labels:
     cluster.kfd.sighup.io/useful-link.enable: "true"
+    {{- template "http01SolverLabel" (dict "module" "monitoring" "package" "minio" "spec" .spec) }}
   annotations:
     cluster.kfd.sighup.io/useful-link.url: https://{{ template "minioMonitoringUrl" .spec }}
     cluster.kfd.sighup.io/useful-link.name: "MinIO Monitoring"
@@ -195,6 +199,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  {{- template "http01SolverLabel" (dict "module" "monitoring" "package" "grafanaBasicAuth" "labelsKey" true "spec" .spec) }}
   annotations:
     {{ template "certManagerClusterIssuer" . }}
     {{ template "byoicAnnotations" . }}

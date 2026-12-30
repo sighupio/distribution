@@ -8,6 +8,7 @@ kind: Ingress
 metadata:
   labels:
     cluster.kfd.sighup.io/useful-link.enable: "true"
+    {{- template "http01SolverLabel" (dict "module" "networking" "package" "whisker" "spec" .spec) }}
   annotations:
     cluster.kfd.sighup.io/useful-link.url: https://{{ template "whiskerUrl" .spec }}
     cluster.kfd.sighup.io/useful-link.name: "Calico Whisker UI"

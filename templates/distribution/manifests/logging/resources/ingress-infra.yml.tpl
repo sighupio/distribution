@@ -9,6 +9,7 @@ kind: Ingress
 metadata:
   labels:
     cluster.kfd.sighup.io/useful-link.enable: "true"
+    {{- template "http01SolverLabel" (dict "module" "logging" "package" "opensearchDashboards" "spec" .spec) }}
   annotations:
     cluster.kfd.sighup.io/useful-link.url: https://{{ template "opensearchDashboardsUrl" .spec }}
     cluster.kfd.sighup.io/useful-link.name: "Opensearch Dashboards"
@@ -55,6 +56,7 @@ kind: Ingress
 metadata:
   labels:
     cluster.kfd.sighup.io/useful-link.enable: "true"
+    {{- template "http01SolverLabel" (dict "module" "logging" "package" "minio" "spec" .spec) }}
   annotations:
     cluster.kfd.sighup.io/useful-link.url: https://{{ template "minioLoggingUrl" .spec }}
     cluster.kfd.sighup.io/useful-link.name: "MinIO Logging"
