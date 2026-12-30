@@ -1878,6 +1878,19 @@ Whether to install or not the default `manifests` and `full` backups schedules. 
 | [nginx](#specdistributionmodulesingressnginx)                                                     | `object` | Required |
 | [overrides](#specdistributionmodulesingressoverrides)                                             | `object` | Optional |
 
+### Description
+
+Configuration for the Ingress module.
+
+The `nginx`, `haproxy` and `byoic` options are independent. You can enable one, more than one, or none of them. If all of them are disabled, no infrastructural ingresses will be created.
+
+By default, the infrastructural ingresses use the first enabled option in this order:
+1. `nginx`, when `nginx.type` is not `none`.
+2. `haproxy`, when `haproxy.type` is not `none`.
+3. `byoic`, when `byoic.enabled` is `true`. The ingress class is `byoic.ingressClass`.
+
+To use a different enabled controller, set `infrastructureIngressController`.
+
 ## .spec.distribution.modules.ingress.baseDomain
 
 ### Description

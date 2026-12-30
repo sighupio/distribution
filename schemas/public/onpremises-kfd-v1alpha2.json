@@ -1522,6 +1522,7 @@
     "Spec.Distribution.Modules.Ingress": {
       "type": "object",
       "additionalProperties": false,
+      "description": "Configuration for the Ingress module.\n\nThe `nginx`, `haproxy` and `byoic` options are independent. You can enable one, more than one, or none of them. If all of them are disabled, no infrastructural ingresses will be created.\n\nBy default, the infrastructural ingresses use the first enabled option in this order:\n1. `nginx`, when `nginx.type` is not `none`.\n2. `haproxy`, when `haproxy.type` is not `none`.\n3. `byoic`, when `byoic.enabled` is `true`. The ingress class is `byoic.ingressClass`.\n\nTo use a different enabled controller, set `infrastructureIngressController`.",
       "properties": {
         "overrides": {
           "$ref": "#/$defs/Spec.Distribution.Modules.Ingress.Overrides"
