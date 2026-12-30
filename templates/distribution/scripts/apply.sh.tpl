@@ -131,15 +131,4 @@ $kubectlbin delete --ignore-not-found --wait --timeout=180s -f delete-dr-minio.y
 {{- end }}
 {{- end }}
 
-
-{{- if eq .spec.distribution.modules.policy.type "kyverno" }}
-{{- if not .spec.distribution.modules.policy.kyverno.installDefaultPolicies }}
-
-echo "Cleaning up Kyverno default policies..."
-
-$kustomizebin build $vendorPath/modules/opa/katalog/kyverno/policies | $kubectlbin delete --ignore-not-found --wait --timeout=180s -f -
-
-{{- end }}
-{{- end }}
-
 echo "Apply script completed."

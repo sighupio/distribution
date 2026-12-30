@@ -175,62 +175,24 @@ deleteLoggingOperator
 
 {{- if index .reducers "distributionModulesPolicyType" }}
 
-deleteKyverno() {
-  # The CRDs are already gone when a previous apply failed after deleting them.
-  if $kubectlbin get crd clusterpolicies.kyverno.io > /dev/null 2>&1; then
-    $kustomizebin build $vendorPath/modules/opa/katalog/kyverno/policies | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
-  fi
-
-  $kustomizebin build $vendorPath/modules/opa/katalog/kyverno/core > delete-kyverno.yaml
-  # Not conditional on the monitoring type: when it changes from none in the same apply, the CRDs are not installed yet.
-  if ! $kubectlbin get apiservice v1.monitoring.coreos.com > /dev/null 2>&1; then
-    $yqbin -i 'select(.apiVersion != "monitoring.coreos.com/v1")' delete-kyverno.yaml
-  fi
-  $kubectlbin delete --ignore-not-found --wait --timeout=600s -f delete-kyverno.yaml
+# kapp deletes Kyverno, but not the webhooks that its controllers create at runtime. Delete the controllers first,
+# or they create the webhooks again.
+deleteKyvernoWebhooks() {
+  $kubectlbin delete --ignore-not-found --cascade=foreground --wait --timeout=600s deployment -n kyverno --all
   $kubectlbin delete --ignore-not-found --wait --timeout=600s validatingwebhookconfiguration -l webhook.kyverno.io/managed-by=kyverno
   $kubectlbin delete --ignore-not-found --wait --timeout=600s mutatingwebhookconfiguration -l webhook.kyverno.io/managed-by=kyverno
-  $kubectlbin delete --ignore-not-found --wait --timeout=600s -A networkpolicy -l cluster.kfd.sighup.io/policy-type=kyverno
-  echo "Kyverno resources deleted"
+  echo "Kyverno controllers and webhooks deleted"
 }
 
 {{- if eq .reducers.distributionModulesPolicyType.to "none" }}
 
 {{- if eq .reducers.distributionModulesPolicyType.from "kyverno" }}
-deleteKyverno
+deleteKyvernoWebhooks
 {{- end }}
 
 {{- end }}
 
 {{- end }} # end distributionModulesPolicyType
-
-# ██   ██ ██    ██ ██    ██     ██████   █████  ████████ ███████     ██████   ██████  ██      ██  ██████ ██ ███████ ███████
-# ██  ██   ██  ██  ██    ██    ██       ██   ██    ██    ██          ██   ██ ██    ██ ██      ██ ██      ██ ██      ██
-# █████     ████   ██    ██    ██   ███ ███████    ██    █████       ██████  ██    ██ ██      ██ ██      ██ █████   ███████
-# ██  ██     ██     ██  ██     ██    ██ ██   ██    ██    ██          ██      ██    ██ ██      ██ ██      ██ ██           ██
-# ██   ██    ██      ████   ▄█  ██████  ██   ██    ██    ███████     ██       ██████  ███████ ██  ██████ ██ ███████ ███████
-
-
-{{- if index .reducers "distributionModulesPolicyKyvernoInstallDefaultPolicies" }}
-
-deleteKyvernoDefaultPolicies() {
-  if $kubectlbin get crd clusterpolicies.kyverno.io > /dev/null 2>&1; then
-    $kustomizebin build $vendorPath/modules/opa/katalog/kyverno/policies | $kubectlbin delete --ignore-not-found --wait --timeout=600s -f -
-    echo "Kyverno default policies resources deleted"
-  else
-    echo "Kyverno CRDs not found, skipping deleteKyvernoDefaultPolicies"
-  fi
-}
-
-# from enabled
-{{- if .reducers.distributionModulesPolicyKyvernoInstallDefaultPolicies.from }}
-# to disabled
-{{- if not .reducers.distributionModulesPolicyKyvernoInstallDefaultPolicies.to }}
-# changing from true to false -> delete the policies
-deleteKyvernoDefaultPolicies
-{{- end }}
-{{- end }}
-
-{{- end }} # end distributionModulesPolicyKyvernoInstallDefaultPolicies
 
 # ████████ ██████   █████   ██████ ██ ███    ██  ██████      ████████ ██    ██ ██████  ███████
 #    ██    ██   ██ ██   ██ ██      ██ ████   ██ ██              ██     ██  ██  ██   ██ ██
