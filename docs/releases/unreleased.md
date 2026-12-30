@@ -16,6 +16,7 @@ Welcome to the latest release of SD maintained by SIGHUP by ReeVo team.
 ## New features 🌟
 
 - [[#673](https://github.com/sighupio/distribution/pull/673)] SD now tells you when a newer SD version is available with 2 new alerts: `SDNewVersionAvailable` when there are newer versions released and `SDVersionTooFarBehind` when an SD version that is three Kubernetes versions ahead of yours is released. It is on by default, to disable it set `spec.distribution.common.versionCheckEnabled` to `false`.
+- [[#662](https://github.com/sighupio/distribution/pull/662)] With a furyctl version that includes [furyctl#834](https://github.com/sighupio/furyctl/pull/834), `furyctl apply` deletes the plugins that you remove from `spec.plugins`, after it asks for confirmation. **Warning:** this also applies to storage plugins. A plugin that provides a StorageClass is not deleted while a bound PersistentVolumeClaim uses it, but after it is deleted its StorageClasses can no longer create volumes.
 
 ## Bug fixes 🐞
 
